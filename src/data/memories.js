@@ -435,32 +435,7 @@ export const MEMORIES_DATA = {
     }
   ],
 
-  notes: [
-    {
-      id: "n-01",
-      sender: "Anggota 01",
-      role: "SI-47-04",
-      message: "Terima kasih sudah bikin tahun-tahun kuliah terasa seperti rumah. Jangan sungkan menghubungi kalau suatu hari lelah.",
-      promise: "Tetap angkat telepon walau sedang sibuk.",
-      source: "initial"
-    },
-    {
-      id: "n-02",
-      sender: "Anggota 02",
-      role: "SI-47-04",
-      message: "Maaf kalau kemarin pernah telat balas pesan atau sibuk sendiri. Senang sekali pernah satu kelas bersama kalian.",
-      promise: "Usahakan hadir saat reuni setahun lagi.",
-      source: "initial"
-    },
-    {
-      id: "n-03",
-      sender: "Anggota 03",
-      role: "SI-47-04",
-      message: "Semoga kita semua sukses di jalan masing-masing, tanpa lupa pulang ke obrolan receh kelas ini.",
-      promise: "Simpan tautan ini baik-baik.",
-      source: "initial"
-    }
-  ],
+  notes: [],
 
   members
 };

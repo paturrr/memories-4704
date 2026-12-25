@@ -176,6 +176,7 @@ const noteDateFmt = new Intl.DateTimeFormat("id-ID", {
 const DB_OFFLINE_MSG = "Database sedang offline, coba lagi nanti...";
 let remoteNotes = [];
 let remoteLoaded = false;
+let remoteLoading = isRemoteNotesEnabled();
 
 const formatNoteDate = (iso) => {
   if (!iso) return "";
@@ -195,10 +196,7 @@ const saveLocalNotes = (list) => {
   localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(list));
 };
 
-const getAllNotes = () => {
-  const combined = [...remoteNotes, ...getLocalNotes()];
-  return combined.length ? combined : MEMORIES_DATA.notes;
-};
+const getAllNotes = () => [...remoteNotes, ...getLocalNotes()];
 
 const showNoteFeedback = (text) => {
   if (!notesFeedback) return;
@@ -210,7 +208,9 @@ const renderNotes = () => {
   if (!notesStream) return;
   const all = getAllNotes();
   if (!all.length) {
-    notesStream.innerHTML = `<div class="empty-state"><strong>Belum ada pesan tersimpan.</strong><span>Klik "Tulis pesan" untuk menambahkan catatan pertama.</span></div>`;
+    notesStream.innerHTML = remoteLoading
+      ? `<p class="state-msg">Memuat pesan teman sekelas...</p>`
+      : `<div class="empty-state"><strong>Belum ada pesan tersimpan.</strong><span>Klik "Tulis pesan" untuk menambahkan catatan pertama.</span></div>`;
     return;
   }
 
@@ -245,12 +245,15 @@ if (isRemoteNotesEnabled()) {
     .then((rows) => {
       remoteNotes = rows;
       remoteLoaded = true;
-      renderNotes();
-      motionCtrl?.refreshLayout();
     })
     .catch(() => {
       remoteLoaded = false;
       showNoteFeedback(DB_OFFLINE_MSG);
+    })
+    .finally(() => {
+      remoteLoading = false;
+      renderNotes();
+      motionCtrl?.refreshLayout();
     });
 }
 
