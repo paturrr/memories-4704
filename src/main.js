@@ -13,7 +13,6 @@ import {
   bindHoverVideoPreviews,
   revealGridSkeleton,
   initPageTransitions,
-  shareItem,
   hydrateSocialLinks
 } from "./modules/shell.js";
 
@@ -24,14 +23,6 @@ initThemeToggle(() => motionCtrl);
 initMobileMenu();
 initPageTransitions(() => motionCtrl);
 hydrateSocialLinks(MEMORIES_DATA.meta.socials);
-
-document.getElementById("share-page-btn")?.addEventListener("click", () => {
-  shareItem({
-    title: "SI-47-04 Memories",
-    text: "Ruang kenangan kelas SI-47-04, S1 Sistem Informasi Angkatan 47.",
-    url: window.location.href
-  });
-});
 
 const audioCtrl = createAudioController(MEMORIES_DATA.meta, {
   onHeroStart: () => {

@@ -1869,10 +1869,6 @@ html.webgl-active .hero-ribbon {
   border: 1px solid var(--surface-pill-hover);
 }
 
-.closing-actions-sub {
-  margin-top: -0.55rem;
-}
-
 .social-pill,
 .social-icon-link {
   position: relative;
