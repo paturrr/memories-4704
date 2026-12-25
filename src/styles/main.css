@@ -1344,6 +1344,12 @@ html.webgl-active .hero-ribbon {
   gap: clamp(2.5rem, 5vw, 4.25rem);
 }
 
+.notes-more {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
 .note-float {
   max-width: 680px;
   display: grid;

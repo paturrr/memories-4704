@@ -4,7 +4,7 @@ import { createMediaLightbox } from "./modules/lightbox.js";
 import { initMotion } from "./modules/motion.js";
 import {
   isRemoteNotesEnabled,
-  fetchRemoteNotes,
+  fetchRemoteNotesPage,
   createRemoteNote
 } from "./modules/notes-api.js";
 import {
@@ -160,8 +160,10 @@ const renderArchive = () => {
 
 renderArchive();
 
-/* 5. Pesan (Supabase Online + LocalStorage Fallback) */
+/* 5. Pesan (Supabase Online + Pagination + LocalStorage Fallback) */
 const notesStream = document.getElementById("notes-stream");
+const notesMore = document.getElementById("notes-more");
+const notesLoadMoreBtn = document.getElementById("notes-load-more");
 const notesFeedback = document.getElementById("notes-feedback");
 const openNoteBtn = document.getElementById("open-note-btn");
 const noteDialog = document.getElementById("note-dialog");
@@ -173,10 +175,14 @@ const noteDateFmt = new Intl.DateTimeFormat("id-ID", {
   year: "numeric"
 });
 
+const NOTES_PAGE_SIZE = 6;
 const DB_OFFLINE_MSG = "Database sedang offline, coba lagi nanti...";
 let remoteNotes = [];
 let remoteLoaded = false;
 let remoteLoading = isRemoteNotesEnabled();
+let remoteLoadingMore = false;
+let remoteTotal = null;
+let remoteHasMore = false;
 
 const formatNoteDate = (iso) => {
   if (!iso) return "";
@@ -202,6 +208,34 @@ const showNoteFeedback = (text) => {
   if (!notesFeedback) return;
   notesFeedback.textContent = text;
   notesFeedback.hidden = false;
+};
+
+const renderNotesMore = () => {
+  if (!notesMore || !notesLoadMoreBtn) return;
+  if (!isRemoteNotesEnabled() || !remoteHasMore) {
+    notesMore.hidden = true;
+    return;
+  }
+  if (remoteLoadingMore) {
+    notesMore.hidden = false;
+    notesLoadMoreBtn.disabled = true;
+    notesLoadMoreBtn.textContent = "Memuat...";
+    return;
+  }
+  if (remoteTotal !== null) {
+    const rem = Math.max(0, remoteTotal - remoteNotes.length);
+    if (rem <= 0) {
+      notesMore.hidden = true;
+      return;
+    }
+    notesMore.hidden = false;
+    notesLoadMoreBtn.disabled = false;
+    notesLoadMoreBtn.textContent = `Muat pesan lainnya (${rem} tersisa)`;
+    return;
+  }
+  notesMore.hidden = false;
+  notesLoadMoreBtn.disabled = false;
+  notesLoadMoreBtn.textContent = "Muat pesan lainnya";
 };
 
 const renderNotes = () => {
@@ -238,23 +272,54 @@ const renderNotes = () => {
     .join("");
 };
 
+const loadNotesPage = async (append = false) => {
+  if (!isRemoteNotesEnabled()) return;
+  if (append && remoteLoadingMore) return;
+
+  if (append) {
+    remoteLoadingMore = true;
+    renderNotesMore();
+  }
+
+  try {
+    const offset = append ? remoteNotes.length : 0;
+    const { items, total, hasMore } = await fetchRemoteNotesPage({
+      limit: NOTES_PAGE_SIZE,
+      offset
+    });
+    if (append) {
+      const seen = new Set(remoteNotes.map((n) => n.id));
+      for (const item of items) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          remoteNotes.push(item);
+        }
+      }
+    } else {
+      remoteNotes = items;
+    }
+    if (total !== null) remoteTotal = total;
+    remoteHasMore = hasMore;
+    remoteLoaded = true;
+  } catch {
+    if (!append) remoteLoaded = false;
+    showNoteFeedback(DB_OFFLINE_MSG);
+  } finally {
+    remoteLoading = false;
+    remoteLoadingMore = false;
+    renderNotes();
+    renderNotesMore();
+    motionCtrl?.refreshLayout();
+  }
+};
+
 renderNotes();
+renderNotesMore();
+
+notesLoadMoreBtn?.addEventListener("click", () => loadNotesPage(true));
 
 if (isRemoteNotesEnabled()) {
-  fetchRemoteNotes()
-    .then((rows) => {
-      remoteNotes = rows;
-      remoteLoaded = true;
-    })
-    .catch(() => {
-      remoteLoaded = false;
-      showNoteFeedback(DB_OFFLINE_MSG);
-    })
-    .finally(() => {
-      remoteLoading = false;
-      renderNotes();
-      motionCtrl?.refreshLayout();
-    });
+  loadNotesPage(false);
 }
 
 notesStream?.addEventListener("click", (e) => {
@@ -319,8 +384,10 @@ noteForm?.addEventListener("submit", async (e) => {
     if (isRemoteNotesEnabled()) {
       const saved = await createRemoteNote({ sender, role, message, promise });
       remoteNotes.unshift(saved);
+      if (remoteTotal !== null) remoteTotal += 1;
       remoteLoaded = true;
       renderNotes();
+      renderNotesMore();
       motionCtrl?.refreshLayout();
       noteDialog.close();
       showNoteFeedback("Pesan terkirim dan tersimpan untuk seluruh SI-47-04.");

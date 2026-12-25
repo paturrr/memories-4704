@@ -13,17 +13,27 @@ const normalizeNote = (row) => ({
 
 export const isRemoteNotesEnabled = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
 
-export async function fetchRemoteNotes(limit = 100) {
-  if (!isRemoteNotesEnabled()) return [];
-  const endpoint = `${SUPABASE_URL}/rest/v1/notes?select=id,sender,role,message,promise,created_at&order=created_at.desc&limit=${limit}`;
+export async function fetchRemoteNotesPage({ limit = 6, offset = 0 } = {}) {
+  if (!isRemoteNotesEnabled()) {
+    return { items: [], total: 0, hasMore: false };
+  }
+  const endpoint = `${SUPABASE_URL}/rest/v1/notes?select=id,sender,role,message,promise,created_at&order=created_at.desc,id.desc&limit=${limit}&offset=${offset}`;
   const res = await fetch(endpoint, {
-    headers: { apikey: SUPABASE_KEY }
+    headers: {
+      apikey: SUPABASE_KEY,
+      Prefer: "count=exact"
+    }
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
   const rows = await res.json();
-  return Array.isArray(rows) ? rows.map(normalizeNote) : [];
+  const items = Array.isArray(rows) ? rows.map(normalizeNote) : [];
+  const range = res.headers.get("Content-Range") || "";
+  const match = /\/(\d+)$/.exec(range);
+  const total = match ? Number(match[1]) : null;
+  const hasMore = total !== null ? offset + items.length < total : items.length === limit;
+  return { items, total, hasMore };
 }
 
 export async function createRemoteNote({ sender, role = "", message, promise = "" }) {
