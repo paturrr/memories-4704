@@ -404,7 +404,7 @@ export function createMediaLightbox(audioCtrl) {
         resetSwipe();
         return;
       }
-      if (e.target.closest?.("button, a, input, label")) {
+      if (!e.target.closest?.(".dialog-shell") || e.target.closest?.("button, a, input, label")) {
         tracking = false;
         return;
       }
@@ -422,6 +422,10 @@ export function createMediaLightbox(audioCtrl) {
   mediaDialog?.addEventListener(
     "touchmove",
     (e) => {
+      if (!e.target.closest?.(".dialog-shell")) {
+        e.preventDefault();
+        return;
+      }
       if (!tracking || e.touches.length !== 1) return;
       const t = e.touches[0];
       const dx = t.clientX - startX;

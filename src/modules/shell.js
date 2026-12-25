@@ -12,20 +12,69 @@ export const escapeHtml = (str) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
+let blockGhostClickUntil = 0;
+let ghostShieldBound = false;
+
 export function initDialogLightDismiss() {
-  if ("closedBy" in HTMLDialogElement.prototype) return;
-  const isOutside = (e, dialog) => {
+  if (!ghostShieldBound) {
+    ghostShieldBound = true;
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (Date.now() < blockGhostClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+        }
+      },
+      true
+    );
+  }
+
+  const supportsClosedBy = "closedBy" in HTMLDialogElement.prototype;
+  const isOutsidePoint = (x, y, dialog) => {
     const r = dialog.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    return x < r.left || x > r.right || y < r.top || y > r.bottom;
   };
-  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+
+  for (const dialog of document.querySelectorAll("dialog")) {
     let downOut = false;
+    let lastInputWasTouch = false;
+
     dialog.addEventListener("pointerdown", (e) => {
-      downOut = isOutside(e, dialog);
+      lastInputWasTouch = e.pointerType === "touch";
+      downOut = isOutsidePoint(e.clientX, e.clientY, dialog);
     });
-    dialog.addEventListener("pointerup", (e) => {
-      if (downOut && isOutside(e, dialog)) dialog.close();
+
+    dialog.addEventListener(
+      "touchstart",
+      (e) => {
+        lastInputWasTouch = true;
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          downOut = isOutsidePoint(t.clientX, t.clientY, dialog);
+        }
+      },
+      { passive: true }
+    );
+
+    dialog.addEventListener("close", () => {
+      if (downOut || lastInputWasTouch) {
+        blockGhostClickUntil = Date.now() + 420;
+      }
+      downOut = false;
+      lastInputWasTouch = false;
     });
+
+    if (!supportsClosedBy && dialog.getAttribute("closedby") === "any") {
+      dialog.addEventListener("pointerup", (e) => {
+        if (downOut && isOutsidePoint(e.clientX, e.clientY, dialog)) {
+          blockGhostClickUntil = Date.now() + 420;
+          e.preventDefault();
+          dialog.close();
+        }
+      });
+    }
   }
 }
 
