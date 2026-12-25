@@ -316,11 +316,15 @@ const renderCityPills = () => {
 
 const openMemberModal = (m) => {
   const avatar = document.getElementById("member-dialog-avatar");
-  avatar.textContent = m.initials;
+  if (m.photo) {
+    avatar.innerHTML = `<img src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.name)}" class="member-avatar-img">`;
+  } else {
+    avatar.textContent = m.initials;
+  }
   avatar.style.background = m.tint;
-  document.getElementById("member-dialog-code").textContent = `Anggota ${m.initials} · SI-47-04`;
+  document.getElementById("member-dialog-code").textContent = `No. ${m.no} · SI-47-04`;
   document.getElementById("member-dialog-name").textContent = m.name;
-  document.getElementById("member-dialog-nick").textContent = m.nickname;
+  document.getElementById("member-dialog-nick").textContent = `NIM ${m.nim}`;
   document.getElementById("member-dialog-quote").textContent = m.quote;
   document.getElementById("member-dialog-city").textContent = m.city;
   document.getElementById("member-dialog-interest").textContent = m.interest;
@@ -333,7 +337,7 @@ const renderMembers = (retrigger = false) => {
   const q = (memberSearch?.value || "").trim().toLowerCase();
   const filtered = MEMORIES_DATA.members.filter((m) => {
     const okCity = activeCity === "all" || m.city === activeCity;
-    const hay = `${m.name} ${m.nickname} ${m.city} ${m.interest} ${m.handle}`.toLowerCase();
+    const hay = `${m.no} ${m.name} ${m.nim} ${m.city} ${m.interest} ${m.handle}`.toLowerCase();
     return okCity && (!q || hay.includes(q));
   });
 
@@ -357,9 +361,13 @@ const renderMembers = (retrigger = false) => {
     .map(
       (m, idx) => `
       <button type="button" class="member-bubble" data-mb-idx="${idx}" aria-label="Lihat profil ${escapeHtml(m.name)}">
-        <span class="member-avatar" style="background:${escapeHtml(m.tint)}" aria-hidden="true">${escapeHtml(m.initials)}</span>
+        <span class="member-avatar" style="background:${escapeHtml(m.tint)}" aria-hidden="true">${
+          m.photo
+            ? `<img src="${escapeHtml(m.photo)}" alt="" loading="lazy" class="member-avatar-img">`
+            : escapeHtml(m.initials)
+        }</span>
         <strong>${escapeHtml(m.name)}</strong>
-        <span>${escapeHtml(m.nickname)}</span>
+        <span class="member-nim">${escapeHtml(m.nim)}</span>
       </button>
     `
     )

@@ -17,18 +17,69 @@ const MEMBER_TINTS = [
   "#F3EADB"
 ];
 
-const members = Array.from({ length: 40 }, (_, idx) => {
+const MEMBER_ROSTER = [
+  { nim: "102022300004", name: "Muhammad Viyendra" },
+  { nim: "102022300012", name: "Athiyah Naurah Syifa" },
+  { nim: "102022300019", name: "Langgeng Yongi Surya" },
+  { nim: "102022300030", name: "Muhammad Byan Burika" },
+  { nim: "102022300046", name: "Pindwa Pradana Nayottama" },
+  { nim: "102022300054", name: "Callista Eliana" },
+  { nim: "102022300062", name: "Muhammad Azka As-Sidqi" },
+  { nim: "102022300078", name: "Reza Dwi Saputro" },
+  { nim: "102022300090", name: "Hamzah Zhafar Ramadhan" },
+  { nim: "102022300099", name: "Deidanisa Aulia Pradina K" },
+  { nim: "102022300110", name: "Hafidz Ahmad Mujadid" },
+  { nim: "102022300139", name: "Aufar Akyas Aflaha" },
+  { nim: "102022300155", name: "Naufal Yuha Noor Faza" },
+  { nim: "102022300169", name: "Bayudanta Yafi Setyawan" },
+  { nim: "102022300172", name: "Mas Ayu Sakinah Rizki Fab" },
+  { nim: "102022300180", name: "Salman Alfarisy" },
+  { nim: "102022300197", name: "Aska Putra Supriyadi" },
+  { nim: "102022300204", name: "Aimee Clarissa Adyanugrah" },
+  { nim: "102022300218", name: "Ahmad Fathurrohman" },
+  { nim: "102022300229", name: "Ariel Putra Alfisyah" },
+  { nim: "102022300233", name: "Diva Gemellia Putri" },
+  { nim: "102022300259", name: "Wisnu Cakra Putra Pamung" },
+  { nim: "102022300268", name: "Miftha Huljannah Sarvita" },
+  { nim: "102022300282", name: "Riehand Muhammad" },
+  { nim: "102022300290", name: "Renasya Cahya Handayani" },
+  { nim: "102022300296", name: "M. Yudhistira" },
+  { nim: "102022300311", name: "Muhammad Husna Kafa" },
+  { nim: "102022300323", name: "Fakhri Muhammad Habibi" },
+  { nim: "102022300334", name: "Nayla Aulia Rusyda" },
+  { nim: "102022300339", name: "Made Aryasatya Cahya Nugr" },
+  { nim: "102022300393", name: "Fauzan Arrafi" },
+  { nim: "102022300430", name: "Muhammad Fairuz Dzaki" },
+  { nim: "102022300457", name: "Mariorie Queency Melanesi" },
+  { nim: "102022330123", name: "Aisyah Amaliah Sumidra" },
+  { nim: "102022330128", name: "Yoas R Christian Jati" },
+  { nim: "102022330247", name: "Muh Irfan Ubaidillah" },
+  { nim: "102022330354", name: "Muhammad Fazly Radithya" },
+  { nim: "102022330365", name: "Moehammad Mifthahuz Dzaki" },
+  { nim: "102022330396", name: "Dara Saifa Mahiroh" },
+  { nim: "102022330410", name: "Adlyesa Jauza Nabeldy" }
+];
+
+const getInitials = (name) => {
+  const parts = name.replaceAll(".", "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return (parts[0] || "SI").slice(0, 2).toUpperCase();
+};
+
+const members = MEMBER_ROSTER.map((entry, idx) => {
   const num = String(idx + 1).padStart(2, "0");
   return {
     id: `mb-${num}`,
-    initials: num,
+    no: num,
+    nim: entry.nim,
+    initials: getInitials(entry.name),
     tint: MEMBER_TINTS[idx % MEMBER_TINTS.length],
-    name: `Anggota ${num}`,
-    nickname: "SI-47-04",
-    city: "Belum diisi",
-    interest: "S1 Sistem Informasi",
-    handle: "Belum diisi",
-    quote: "Cerita singkat akan segera hadir."
+    name: entry.name,
+    photo: entry.photo || "",
+    city: entry.city || "Belum diisi",
+    interest: entry.interest || "Belum diisi",
+    handle: entry.handle || "Belum diisi",
+    quote: entry.quote || "Cerita singkat akan segera hadir."
   };
 });
 

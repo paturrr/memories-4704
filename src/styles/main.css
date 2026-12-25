@@ -1431,8 +1431,14 @@ html.webgl-active .hero-ribbon {
 
 .members-constellation {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
   gap: 1.65rem 1.1rem;
+}
+
+@media (max-width: 420px) {
+  .members-constellation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .member-bubble {
@@ -1456,8 +1462,15 @@ html.webgl-active .hero-ribbon {
   font-family: var(--font-serif);
   font-size: 1.55rem;
   color: #181d59;
+  overflow: hidden;
   box-shadow: var(--shadow-soft);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.member-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .member-bubble:hover .member-avatar,
@@ -1466,12 +1479,19 @@ html.webgl-active .hero-ribbon {
 }
 
 .member-bubble strong {
-  font-size: 0.96rem;
+  font-size: 0.9rem;
   line-height: 1.25;
 }
 
 .member-bubble span {
   font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.member-bubble .member-nim {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
 
@@ -2580,6 +2600,7 @@ dialog::backdrop {
   font-family: var(--font-serif);
   font-size: 2rem;
   color: #181d59;
+  overflow: hidden;
   box-shadow: var(--shadow-soft);
 }
 
