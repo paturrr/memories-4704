@@ -173,6 +173,7 @@ const noteDateFmt = new Intl.DateTimeFormat("id-ID", {
   year: "numeric"
 });
 
+const DB_OFFLINE_MSG = "Database sedang offline, coba lagi nanti...";
 let remoteNotes = [];
 let remoteLoaded = false;
 
@@ -249,6 +250,7 @@ if (isRemoteNotesEnabled()) {
     })
     .catch(() => {
       remoteLoaded = false;
+      showNoteFeedback(DB_OFFLINE_MSG);
     });
 }
 
@@ -322,7 +324,9 @@ noteForm?.addEventListener("submit", async (e) => {
       return;
     }
   } catch {
-    /* Fallback to localStorage below */
+    errMsg.textContent = DB_OFFLINE_MSG;
+    showNoteFeedback(DB_OFFLINE_MSG);
+    return;
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -343,11 +347,7 @@ noteForm?.addEventListener("submit", async (e) => {
   renderNotes();
   motionCtrl?.refreshLayout();
   noteDialog.close();
-  showNoteFeedback(
-    isRemoteNotesEnabled()
-      ? "Sedang offline, pesan disimpan lokal di browser ini."
-      : "Pesan tersimpan lokal di browser ini."
-  );
+  showNoteFeedback("Pesan tersimpan lokal di browser ini.");
 });
 
 /* 6. Anggota Constellation + Cascading Region Filter + Profile Modal */
