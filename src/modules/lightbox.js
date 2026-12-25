@@ -30,6 +30,28 @@ export function createMediaLightbox(audioCtrl) {
   const decodedUrls = new Set();
   const preloadInflight = new Map();
   let photoSwapSeq = 0;
+  let videoLoadTimer = null;
+
+  const clearVideoLoadTimer = () => {
+    if (videoLoadTimer) {
+      window.clearTimeout(videoLoadTimer);
+      videoLoadTimer = null;
+    }
+  };
+
+  const setStageLoading = (loading) => {
+    if (!mediaStage) return;
+    if (loading) {
+      const rect = mediaStage.getBoundingClientRect();
+      if (rect.height > 120) {
+        mediaStage.style.setProperty("--stage-h", `${Math.round(rect.height)}px`);
+      }
+      mediaStage.classList.add("is-img-loading");
+    } else {
+      mediaStage.classList.remove("is-img-loading");
+      mediaStage.style.removeProperty("--stage-h");
+    }
+  };
 
   const preloadPhoto = (url) => {
     if (!url) return Promise.resolve(false);
@@ -60,10 +82,12 @@ export function createMediaLightbox(audioCtrl) {
 
   const preloadNeighbors = (centerIdx) => {
     if (lbItems.length <= 1) return;
-    const offsets = [1, -1, 2];
+    const offsets = [1, -1, 2, -2];
     for (const off of offsets) {
       const it = lbItems[(centerIdx + off + lbItems.length) % lbItems.length];
-      if (it && it.type !== "video" && it.image) preloadPhoto(it.image);
+      if (!it || it.type === "video") continue;
+      if (it.thumb) preloadPhoto(it.thumb);
+      if (it.image) preloadPhoto(it.image);
     }
   };
 
@@ -174,6 +198,7 @@ export function createMediaLightbox(audioCtrl) {
     const item = lbItems[lbIndex];
 
     photoSwapSeq++;
+    clearVideoLoadTimer();
     stopVideoPlayback();
     if (videoFallback) videoFallback.hidden = true;
 
@@ -183,7 +208,6 @@ export function createMediaLightbox(audioCtrl) {
     mediaMeta.textContent = item.meta || "";
 
     if (item.type === "video") {
-      mediaStage?.classList.remove("is-img-loading");
       mediaImg.hidden = true;
       mediaVideoWrap.hidden = false;
       mediaVideo.hidden = false;
@@ -192,14 +216,18 @@ export function createMediaLightbox(audioCtrl) {
       mediaVideo.muted = false;
       mediaVideo.volume = 1;
       mediaVideo.currentTime = 0;
+      setStageLoading(true);
+      resetStageStyle();
+      videoLoadTimer = window.setTimeout(() => setStageLoading(false), 2200);
       mediaVideo.src = item.videoUrl || "";
       mediaVideo.play().catch(() => {
         mediaVideo.muted = true;
         mediaVideo.play().catch(() => {
           mediaVideo.controls = true;
+          clearVideoLoadTimer();
+          setStageLoading(false);
         });
       });
-      animateSlideIn(dir);
     } else {
       const seq = photoSwapSeq;
       audioCtrl.restoreFromVideo();
@@ -210,11 +238,11 @@ export function createMediaLightbox(audioCtrl) {
       preloadNeighbors(lbIndex);
 
       if (decodedUrls.has(item.image)) {
-        mediaStage?.classList.remove("is-img-loading");
+        setStageLoading(false);
         mediaImg.src = item.image;
         animateSlideIn(dir);
-      } else if (item.thumb) {
-        mediaStage?.classList.remove("is-img-loading");
+      } else if (item.thumb && decodedUrls.has(item.thumb)) {
+        setStageLoading(false);
         mediaImg.src = item.thumb;
         animateSlideIn(dir);
         preloadPhoto(item.image).then((ok) => {
@@ -223,14 +251,36 @@ export function createMediaLightbox(audioCtrl) {
           }
         });
       } else {
-        mediaStage?.classList.add("is-img-loading");
+        setStageLoading(true);
         resetStageStyle();
-        preloadPhoto(item.image).then(() => {
-          if (seq !== photoSwapSeq || mediaImg.hidden) return;
-          mediaImg.src = item.image;
-          mediaStage?.classList.remove("is-img-loading");
-          animateSlideIn(dir);
-        });
+        const fullPromise = preloadPhoto(item.image);
+        if (item.thumb) {
+          let revealed = false;
+          preloadPhoto(item.thumb).then((ok) => {
+            if (ok && !revealed && seq === photoSwapSeq && !mediaImg.hidden) {
+              revealed = true;
+              mediaImg.src = item.thumb;
+              setStageLoading(false);
+              animateSlideIn(dir);
+            }
+          });
+          fullPromise.then(() => {
+            if (seq !== photoSwapSeq || mediaImg.hidden) return;
+            mediaImg.src = item.image;
+            if (!revealed) {
+              revealed = true;
+              setStageLoading(false);
+              animateSlideIn(dir);
+            }
+          });
+        } else {
+          fullPromise.then(() => {
+            if (seq !== photoSwapSeq || mediaImg.hidden) return;
+            mediaImg.src = item.image;
+            setStageLoading(false);
+            animateSlideIn(dir);
+          });
+        }
       }
     }
   };
@@ -255,6 +305,14 @@ export function createMediaLightbox(audioCtrl) {
     }
     scheduleHideControls(3200);
   });
+
+  const onVideoReady = () => {
+    clearVideoLoadTimer();
+    setStageLoading(false);
+  };
+  mediaVideo?.addEventListener("loadeddata", onVideoReady);
+  mediaVideo?.addEventListener("canplay", onVideoReady);
+  mediaVideo?.addEventListener("playing", onVideoReady);
 
   mediaVideo?.addEventListener("play", () => {
     audioCtrl.duckForVideo();
@@ -287,6 +345,8 @@ export function createMediaLightbox(audioCtrl) {
 
   mediaVideo?.addEventListener("error", () => {
     if (mediaVideoWrap.hidden || !mediaVideo.getAttribute("src")) return;
+    clearVideoLoadTimer();
+    setStageLoading(false);
     hideVideoControls();
     mediaVideo.hidden = true;
     audioCtrl.restoreFromVideo();
@@ -314,7 +374,8 @@ export function createMediaLightbox(audioCtrl) {
   mediaDialog?.addEventListener("close", () => {
     document.documentElement.classList.remove("modal-open");
     photoSwapSeq++;
-    mediaStage?.classList.remove("is-img-loading");
+    clearVideoLoadTimer();
+    setStageLoading(false);
     dismissSwipeHint(false);
     stopVideoPlayback();
     resetStageStyle();

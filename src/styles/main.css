@@ -2330,10 +2330,14 @@ dialog::backdrop {
 }
 
 .media-stage.is-img-loading {
-  min-height: 220px;
+  min-height: var(--stage-h, clamp(240px, 46dvh, 420px));
   border-radius: 14px;
   overflow: hidden;
   background: var(--bg-mist);
+}
+
+[data-theme="dark"] .media-stage.is-img-loading {
+  background: #161d34;
 }
 
 .media-stage.is-img-loading::before {
@@ -2344,15 +2348,31 @@ dialog::backdrop {
   pointer-events: none;
   background: linear-gradient(
     110deg,
-    transparent 20%,
-    color-mix(in srgb, var(--ink) 10%, transparent) 50%,
-    transparent 80%
+    transparent 18%,
+    color-mix(in srgb, var(--ink) 14%, transparent) 50%,
+    transparent 82%
   );
   background-size: 220% 100%;
-  animation: tile-shimmer 1.15s ease-in-out infinite;
+  animation: tile-shimmer 1.05s ease-in-out infinite;
 }
 
-.media-stage.is-img-loading #media-img {
+[data-theme="dark"] .media-stage.is-img-loading::before {
+  background: linear-gradient(
+    110deg,
+    transparent 18%,
+    rgba(242, 244, 250, 0.14) 50%,
+    transparent 82%
+  );
+  background-size: 220% 100%;
+}
+
+.media-stage #media-img,
+.media-stage #media-video {
+  transition: opacity 0.2s ease;
+}
+
+.media-stage.is-img-loading #media-img,
+.media-stage.is-img-loading #media-video {
   opacity: 0;
 }
 
