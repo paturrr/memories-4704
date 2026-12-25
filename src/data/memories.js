@@ -17,6 +17,7 @@ const MEMBER_TINTS = [
   "#F3EADB"
 ];
 
+/* Opsional per anggota: island: "Jawa", province: "DKI Jakarta", city: "Jakarta Barat", interest: "...", handle: "...", photo: "./assets/..." */
 const MEMBER_ROSTER = [
   { nim: "102022300004", name: "Muhammad Viyendra" },
   { nim: "102022300012", name: "Athiyah Naurah Syifa" },
@@ -66,8 +67,20 @@ const getInitials = (name) => {
   return (parts[0] || "SI").slice(0, 2).toUpperCase();
 };
 
+const cleanRegion = (val) => {
+  const v = String(val || "").trim();
+  return !v || v.toLowerCase() === "belum diisi" ? "" : v;
+};
+
 const members = MEMBER_ROSTER.map((entry, idx) => {
   const num = String(idx + 1).padStart(2, "0");
+  const island = cleanRegion(entry.island);
+  const province = cleanRegion(entry.province);
+  const city = cleanRegion(entry.city);
+  const cityDisplay =
+    [city, province && province !== city ? province : ""].filter(Boolean).join(", ") ||
+    island ||
+    "Belum diisi";
   return {
     id: `mb-${num}`,
     no: num,
@@ -76,7 +89,10 @@ const members = MEMBER_ROSTER.map((entry, idx) => {
     tint: MEMBER_TINTS[idx % MEMBER_TINTS.length],
     name: entry.name,
     photo: entry.photo || "",
-    city: entry.city || "Belum diisi",
+    island,
+    province,
+    city,
+    cityDisplay,
     interest: entry.interest || "Belum diisi",
     handle: entry.handle || "Belum diisi",
     quote: entry.quote || "Cerita singkat akan segera hadir."

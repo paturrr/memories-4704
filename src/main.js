@@ -287,31 +287,251 @@ noteForm?.addEventListener("submit", (e) => {
   showNoteFeedback("Pesan tersimpan lokal di browser ini.");
 });
 
-/* 6. Anggota Constellation + Profile Modal */
+/* 6. Anggota Constellation + Cascading Region Filter + Profile Modal */
 const membersGrid = document.getElementById("members-constellation");
 const memberSearch = document.getElementById("member-search");
-const cityFilters = document.getElementById("city-filters");
+const memberSearchWrap = document.querySelector(".member-search-wrap");
+const memberFilterBtn = document.getElementById("member-filter-btn");
+const memberFilterPanel = document.getElementById("member-filter-panel");
+const memberActiveFilter = document.getElementById("member-active-filter");
 const memberDialog = document.getElementById("member-dialog");
 
-let activeCity = "all";
-const cities = ["all", ...new Set(MEMORIES_DATA.members.map((m) => m.city))];
+const sortKeysId = (map) =>
+  [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "id"));
 
-const renderCityPills = () => {
-  if (!cityFilters) return;
-  if (cities.length <= 2) {
-    cityFilters.hidden = true;
+const buildRegionTree = (list) => {
+  const islands = new Map();
+  for (const m of list) {
+    if (!m.island && !m.province && !m.city) continue;
+    const island = m.island || "Lainnya";
+    const province = m.province || (m.city ? island : "");
+    const city = m.city || "";
+
+    if (!islands.has(island)) {
+      islands.set(island, { count: 0, provinces: new Map() });
+    }
+    const islandNode = islands.get(island);
+    islandNode.count += 1;
+
+    if (province) {
+      if (!islandNode.provinces.has(province)) {
+        islandNode.provinces.set(province, { count: 0, cities: new Map() });
+      }
+      const provNode = islandNode.provinces.get(province);
+      provNode.count += 1;
+
+      if (city) {
+        provNode.cities.set(city, (provNode.cities.get(city) || 0) + 1);
+      }
+    }
+  }
+  return new Map(
+    sortKeysId(islands).map(([ik, iv]) => [
+      ik,
+      {
+        count: iv.count,
+        provinces: new Map(
+          sortKeysId(iv.provinces).map(([pk, pv]) => [
+            pk,
+            {
+              count: pv.count,
+              cities: new Map(sortKeysId(pv.cities))
+            }
+          ])
+        )
+      }
+    ])
+  );
+};
+
+const regionTree = buildRegionTree(MEMORIES_DATA.members);
+let regionFilter = { island: "", province: "", city: "" };
+let navPath = { island: "", province: "" };
+let filterOpen = false;
+
+const hasRegionFilter = () =>
+  Boolean(regionFilter.island || regionFilter.province || regionFilter.city);
+
+const chevRightSvg =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+
+const chevLeftSvg =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+
+const renderActiveFilterChip = () => {
+  const active = hasRegionFilter();
+  memberFilterBtn?.classList.toggle("is-active", active);
+  if (!memberActiveFilter) return;
+  if (!active) {
+    memberActiveFilter.hidden = true;
+    memberActiveFilter.innerHTML = "";
     return;
   }
-  cityFilters.hidden = false;
-  cityFilters.innerHTML = cities
-    .map(
-      (c) => `
-      <button type="button" class="pill-filter ${c === activeCity ? "is-active" : ""}" data-city="${escapeHtml(c)}" aria-pressed="${String(c === activeCity)}">
-        ${c === "all" ? "Semua kota" : escapeHtml(c)}
+  const crumbs = [regionFilter.island, regionFilter.province, regionFilter.city]
+    .filter(Boolean)
+    .join(" › ");
+  memberActiveFilter.hidden = false;
+  memberActiveFilter.innerHTML = `
+    <span class="region-active-chip">
+      <span>${escapeHtml(crumbs)}</span>
+      <button type="button" class="region-chip-clear" data-clear-region aria-label="Hapus filter daerah">&times;</button>
+    </span>
+  `;
+};
+
+const renderFilterPanel = () => {
+  if (!memberFilterPanel) return;
+
+  const isRoot = !navPath.island;
+  const stepTitle = !navPath.island
+    ? "Pilih Pulau"
+    : !navPath.province
+      ? navPath.island
+      : navPath.province;
+
+  const headHtml = `
+    <div class="rf-head">
+      <div class="rf-head-left">
+        ${
+          isRoot
+            ? ""
+            : `<button type="button" class="rf-back-btn" data-rf-back aria-label="Kembali">${chevLeftSvg}<span>Kembali</span></button>`
+        }
+        <strong class="rf-title">${escapeHtml(stepTitle)}</strong>
+      </div>
+      <div class="rf-head-right">
+        ${
+          hasRegionFilter()
+            ? `<button type="button" class="rf-text-btn" data-rf-reset>Reset</button>`
+            : ""
+        }
+        <button type="button" class="rf-close-btn" data-rf-close aria-label="Tutup filter daerah">&times;</button>
+      </div>
+    </div>
+  `;
+
+  if (regionTree.size === 0) {
+    memberFilterPanel.innerHTML = `
+      ${headHtml}
+      <p class="rf-empty">Belum ada data daerah yang terisi. Daftar pulau, provinsi, dan kota otomatis muncul setelah kota asal anggota diisi.</p>
+    `;
+    return;
+  }
+
+  let rowsHtml = "";
+  if (!navPath.island) {
+    rowsHtml += `
+      <button type="button" class="rf-item ${!hasRegionFilter() ? "is-active" : ""}" data-rf-all>
+        <span>Semua daerah</span>
+        <span class="rf-item-meta"><span class="rf-count">${MEMORIES_DATA.members.length}</span></span>
       </button>
-    `
-    )
-    .join("");
+    `;
+    for (const [island, node] of regionTree) {
+      const active = regionFilter.island === island && !regionFilter.province && !regionFilter.city;
+      const drillable = node.provinces.size > 0;
+      rowsHtml += `
+        <button type="button" class="rf-item ${active ? "is-active" : ""}" data-rf-island="${escapeHtml(island)}">
+          <span>${escapeHtml(island)}</span>
+          <span class="rf-item-meta">
+            <span class="rf-count">${node.count}</span>
+            ${drillable ? chevRightSvg : ""}
+          </span>
+        </button>
+      `;
+    }
+  } else if (!navPath.province) {
+    const islandNode = regionTree.get(navPath.island);
+    if (!islandNode) {
+      navPath = { island: "", province: "" };
+      renderFilterPanel();
+      return;
+    }
+    const allIslandActive =
+      regionFilter.island === navPath.island && !regionFilter.province && !regionFilter.city;
+    rowsHtml += `
+      <button type="button" class="rf-item ${allIslandActive ? "is-active" : ""}" data-rf-all-island>
+        <span>Semua di ${escapeHtml(navPath.island)}</span>
+        <span class="rf-item-meta"><span class="rf-count">${islandNode.count}</span></span>
+      </button>
+    `;
+    for (const [province, provNode] of islandNode.provinces) {
+      const active =
+        regionFilter.island === navPath.island &&
+        regionFilter.province === province &&
+        !regionFilter.city;
+      const drillable = provNode.cities.size > 0;
+      rowsHtml += `
+        <button type="button" class="rf-item ${active ? "is-active" : ""}" data-rf-province="${escapeHtml(province)}">
+          <span>${escapeHtml(province)}</span>
+          <span class="rf-item-meta">
+            <span class="rf-count">${provNode.count}</span>
+            ${drillable ? chevRightSvg : ""}
+          </span>
+        </button>
+      `;
+    }
+  } else {
+    const islandNode = regionTree.get(navPath.island);
+    const provNode = islandNode?.provinces.get(navPath.province);
+    if (!provNode) {
+      navPath = { island: navPath.island, province: "" };
+      renderFilterPanel();
+      return;
+    }
+    const allProvActive =
+      regionFilter.island === navPath.island &&
+      regionFilter.province === navPath.province &&
+      !regionFilter.city;
+    rowsHtml += `
+      <button type="button" class="rf-item ${allProvActive ? "is-active" : ""}" data-rf-all-province>
+        <span>Semua di ${escapeHtml(navPath.province)}</span>
+        <span class="rf-item-meta"><span class="rf-count">${provNode.count}</span></span>
+      </button>
+    `;
+    for (const [city, count] of provNode.cities) {
+      const active =
+        regionFilter.island === navPath.island &&
+        regionFilter.province === navPath.province &&
+        regionFilter.city === city;
+      rowsHtml += `
+        <button type="button" class="rf-item ${active ? "is-active" : ""}" data-rf-city="${escapeHtml(city)}">
+          <span>${escapeHtml(city)}</span>
+          <span class="rf-item-meta"><span class="rf-count">${count}</span></span>
+        </button>
+      `;
+    }
+  }
+
+  memberFilterPanel.innerHTML = `${headHtml}<div class="rf-list">${rowsHtml}</div>`;
+};
+
+const setFilterOpen = (open) => {
+  filterOpen = Boolean(open);
+  if (memberFilterPanel) memberFilterPanel.hidden = !filterOpen;
+  memberFilterBtn?.setAttribute("aria-expanded", String(filterOpen));
+  if (filterOpen) {
+    if (regionFilter.island) {
+      const islandNode = regionTree.get(regionFilter.island);
+      if (regionFilter.province && islandNode?.provinces.get(regionFilter.province)?.cities.size) {
+        navPath = { island: regionFilter.island, province: regionFilter.province };
+      } else if (islandNode?.provinces.size) {
+        navPath = { island: regionFilter.island, province: "" };
+      } else {
+        navPath = { island: "", province: "" };
+      }
+    } else {
+      navPath = { island: "", province: "" };
+    }
+    renderFilterPanel();
+  }
+};
+
+const clearRegionFilter = (retrigger = true) => {
+  regionFilter = { island: "", province: "", city: "" };
+  navPath = { island: "", province: "" };
+  renderActiveFilterChip();
+  if (filterOpen) renderFilterPanel();
+  renderMembers(retrigger);
 };
 
 const openMemberModal = (m) => {
@@ -326,7 +546,7 @@ const openMemberModal = (m) => {
   document.getElementById("member-dialog-name").textContent = m.name;
   document.getElementById("member-dialog-nick").textContent = `NIM ${m.nim}`;
   document.getElementById("member-dialog-quote").textContent = m.quote;
-  document.getElementById("member-dialog-city").textContent = m.city;
+  document.getElementById("member-dialog-city").textContent = m.cityDisplay;
   document.getElementById("member-dialog-interest").textContent = m.interest;
   document.getElementById("member-dialog-handle").textContent = m.handle;
   memberDialog.showModal();
@@ -336,9 +556,13 @@ const renderMembers = (retrigger = false) => {
   if (!membersGrid) return;
   const q = (memberSearch?.value || "").trim().toLowerCase();
   const filtered = MEMORIES_DATA.members.filter((m) => {
-    const okCity = activeCity === "all" || m.city === activeCity;
-    const hay = `${m.no} ${m.name} ${m.nim} ${m.city} ${m.interest} ${m.handle}`.toLowerCase();
-    return okCity && (!q || hay.includes(q));
+    const memberIsland = m.island || (m.province || m.city ? "Lainnya" : "");
+    const memberProvince = m.province || (m.city ? memberIsland : "");
+    if (regionFilter.island && memberIsland !== regionFilter.island) return false;
+    if (regionFilter.province && memberProvince !== regionFilter.province) return false;
+    if (regionFilter.city && m.city !== regionFilter.city) return false;
+    const hay = `${m.no} ${m.name} ${m.nim} ${m.island} ${m.province} ${m.city} ${m.cityDisplay} ${m.interest} ${m.handle}`.toLowerCase();
+    return !q || hay.includes(q);
   });
 
   if (!filtered.length) {
@@ -350,9 +574,7 @@ const renderMembers = (retrigger = false) => {
       </div>`;
     document.getElementById("reset-members-btn")?.addEventListener("click", () => {
       if (memberSearch) memberSearch.value = "";
-      activeCity = "all";
-      renderCityPills();
-      renderMembers(true);
+      clearRegionFilter(true);
     });
     return;
   }
@@ -381,15 +603,107 @@ const renderMembers = (retrigger = false) => {
   if (retrigger) motionCtrl?.refreshMembers();
 };
 
-renderCityPills();
+renderActiveFilterChip();
 renderMembers(false);
 
-cityFilters?.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-city]");
-  if (!btn) return;
-  activeCity = btn.dataset.city;
-  renderCityPills();
-  renderMembers(true);
+memberFilterBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setFilterOpen(!filterOpen);
+});
+
+memberFilterPanel?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (e.target.closest("[data-rf-close]")) {
+    setFilterOpen(false);
+    memberFilterBtn?.focus();
+    return;
+  }
+  if (e.target.closest("[data-rf-reset]") || e.target.closest("[data-rf-all]")) {
+    clearRegionFilter(true);
+    setFilterOpen(false);
+    return;
+  }
+  if (e.target.closest("[data-rf-back]")) {
+    navPath = navPath.province
+      ? { island: navPath.island, province: "" }
+      : { island: "", province: "" };
+    renderFilterPanel();
+    return;
+  }
+  if (e.target.closest("[data-rf-all-island]")) {
+    regionFilter = { island: navPath.island, province: "", city: "" };
+    renderActiveFilterChip();
+    renderMembers(true);
+    setFilterOpen(false);
+    return;
+  }
+  if (e.target.closest("[data-rf-all-province]")) {
+    regionFilter = { island: navPath.island, province: navPath.province, city: "" };
+    renderActiveFilterChip();
+    renderMembers(true);
+    setFilterOpen(false);
+    return;
+  }
+  const islandBtn = e.target.closest("[data-rf-island]");
+  if (islandBtn) {
+    const island = islandBtn.dataset.rfIsland;
+    const node = regionTree.get(island);
+    regionFilter = { island, province: "", city: "" };
+    renderActiveFilterChip();
+    renderMembers(true);
+    if (node?.provinces.size) {
+      navPath = { island, province: "" };
+      renderFilterPanel();
+    } else {
+      setFilterOpen(false);
+    }
+    return;
+  }
+  const provBtn = e.target.closest("[data-rf-province]");
+  if (provBtn) {
+    const province = provBtn.dataset.rfProvince;
+    const provNode = regionTree.get(navPath.island)?.provinces.get(province);
+    regionFilter = { island: navPath.island, province, city: "" };
+    renderActiveFilterChip();
+    renderMembers(true);
+    if (provNode?.cities.size) {
+      navPath = { island: navPath.island, province };
+      renderFilterPanel();
+    } else {
+      setFilterOpen(false);
+    }
+    return;
+  }
+  const cityBtn = e.target.closest("[data-rf-city]");
+  if (cityBtn) {
+    regionFilter = {
+      island: navPath.island,
+      province: navPath.province,
+      city: cityBtn.dataset.rfCity
+    };
+    renderActiveFilterChip();
+    renderMembers(true);
+    setFilterOpen(false);
+  }
+});
+
+memberActiveFilter?.addEventListener("click", (e) => {
+  if (e.target.closest("[data-clear-region]")) {
+    clearRegionFilter(true);
+  }
+});
+
+document.addEventListener("click", (e) => {
+  if (filterOpen && !memberSearchWrap?.contains(e.target)) {
+    setFilterOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && filterOpen) {
+    setFilterOpen(false);
+    memberFilterBtn?.focus();
+  }
 });
 
 memberSearch?.addEventListener("input", () => renderMembers(false));

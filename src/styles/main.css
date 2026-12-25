@@ -1429,6 +1429,231 @@ html.webgl-active .hero-ribbon {
   color: var(--ink-soft);
 }
 
+.member-search-wrap {
+  position: relative;
+  width: min(100%, 480px);
+}
+
+.member-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.member-search-row .search-pill {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.member-filter-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-pill);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.member-filter-btn:hover {
+  background: var(--surface-pill-hover);
+  color: var(--accent);
+}
+
+.member-filter-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.member-filter-btn.is-active::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bg-cloud);
+}
+
+.region-filter-panel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  border-radius: 20px;
+  background: var(--bg-cloud);
+  border: 1px solid var(--surface-pill-hover);
+  box-shadow: var(--shadow-float);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+}
+
+.rf-head-left,
+.rf-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.rf-title {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rf-back-btn,
+.rf-text-btn {
+  min-height: 36px;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: var(--surface-pill);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rf-back-btn:hover,
+.rf-text-btn:hover {
+  background: var(--surface-pill-hover);
+  color: var(--accent);
+}
+
+.rf-close-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rf-close-btn:hover {
+  background: var(--surface-pill);
+  color: var(--ink);
+}
+
+.rf-list {
+  display: grid;
+  gap: 0.2rem;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.rf-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.rf-item:hover {
+  background: var(--surface-pill);
+}
+
+.rf-item.is-active {
+  background: var(--surface-pill-hover);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.rf-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.rf-count {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.rf-empty {
+  margin: 0;
+  padding: 0.65rem 0.45rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.member-active-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.region-active-chip {
+  min-height: 36px;
+  padding: 0.2rem 0.35rem 0.2rem 0.85rem;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface-pill-hover);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.region-chip-clear {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.region-chip-clear:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
 .members-constellation {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
