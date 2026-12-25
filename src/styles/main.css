@@ -2520,6 +2520,20 @@ dialog::backdrop {
   gap: 1.05rem;
 }
 
+.media-dialog {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.media-dialog::-webkit-scrollbar {
+  display: none;
+}
+
+.media-dialog .dialog-shell {
+  overflow-x: clip;
+}
+
 .dialog-head {
   display: flex;
   justify-content: space-between;
