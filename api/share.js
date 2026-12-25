@@ -19,11 +19,11 @@ export function buildShareHtml({ id, origin }) {
   const title = item ? `${item.t} · SI-47-04` : "SI-47-04 Memories";
   const description =
     item?.d || "Ruang kenangan visual kelas SI-47-04, S1 Sistem Informasi Angkatan 47.";
-  const imageRel = item?.img || "assets/og-cover.jpg";
+  const imageRel = item?.img || "assets/og-cover.jpg?v=2";
   const imageUrl = `${origin}/${imageRel.replace(/^\/+/, "")}`;
-  const imageMime = imageUrl.endsWith(".jpg") || imageUrl.endsWith(".jpeg")
+  const imageMime = /\.jpe?g(\?|$)/i.test(imageUrl)
     ? "image/jpeg"
-    : imageUrl.endsWith(".png")
+    : /\.png(\?|$)/i.test(imageUrl)
       ? "image/png"
       : "image/webp";
   const targetPath = item ? `/gallery.html?item=${encodeURIComponent(safeId)}` : "/gallery.html";
