@@ -27,6 +27,45 @@ export function createMediaLightbox(audioCtrl) {
   let suppressVideoTapUntil = 0;
   let swipeHintTimer = null;
   let swipeHintFadeTimer = null;
+  const decodedUrls = new Set();
+  const preloadInflight = new Map();
+  let photoSwapSeq = 0;
+
+  const preloadPhoto = (url) => {
+    if (!url) return Promise.resolve(false);
+    if (decodedUrls.has(url)) return Promise.resolve(true);
+    if (preloadInflight.has(url)) return preloadInflight.get(url);
+
+    const p = new Promise((resolve) => {
+      const probe = new Image();
+      probe.decoding = "async";
+      const done = (ok) => {
+        preloadInflight.delete(url);
+        if (ok) decodedUrls.add(url);
+        resolve(ok);
+      };
+      probe.onload = () => {
+        if (probe.decode) {
+          probe.decode().catch(() => {}).finally(() => done(true));
+        } else {
+          done(true);
+        }
+      };
+      probe.onerror = () => done(false);
+      probe.src = url;
+    });
+    preloadInflight.set(url, p);
+    return p;
+  };
+
+  const preloadNeighbors = (centerIdx) => {
+    if (lbItems.length <= 1) return;
+    const offsets = [1, -1, 2];
+    for (const off of offsets) {
+      const it = lbItems[(centerIdx + off + lbItems.length) % lbItems.length];
+      if (it && it.type !== "video" && it.image) preloadPhoto(it.image);
+    }
+  };
 
   const dismissSwipeHint = (markSeen = true) => {
     if (swipeHintTimer) {
@@ -112,10 +151,14 @@ export function createMediaLightbox(audioCtrl) {
   };
 
   const animateSlideIn = (dir) => {
-    if (!mediaStage || !dir) return;
+    if (!mediaStage) return;
+    if (!dir) {
+      resetStageStyle();
+      return;
+    }
     mediaStage.classList.add("is-dragging");
-    mediaStage.style.transform = `translate3d(${dir * 26}px, 0, 0)`;
-    mediaStage.style.opacity = "0.4";
+    mediaStage.style.transform = `translate3d(${dir * 44}px, 0, 0)`;
+    mediaStage.style.opacity = "0.25";
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         mediaStage.classList.remove("is-dragging");
@@ -130,6 +173,7 @@ export function createMediaLightbox(audioCtrl) {
     lbIndex = (index + lbItems.length) % lbItems.length;
     const item = lbItems[lbIndex];
 
+    photoSwapSeq++;
     stopVideoPlayback();
     if (videoFallback) videoFallback.hidden = true;
 
@@ -139,6 +183,7 @@ export function createMediaLightbox(audioCtrl) {
     mediaMeta.textContent = item.meta || "";
 
     if (item.type === "video") {
+      mediaStage?.classList.remove("is-img-loading");
       mediaImg.hidden = true;
       mediaVideoWrap.hidden = false;
       mediaVideo.hidden = false;
@@ -154,15 +199,40 @@ export function createMediaLightbox(audioCtrl) {
           mediaVideo.controls = true;
         });
       });
+      animateSlideIn(dir);
     } else {
+      const seq = photoSwapSeq;
       audioCtrl.restoreFromVideo();
       mediaVideoWrap.hidden = true;
       mediaImg.hidden = false;
-      mediaImg.src = item.image;
       mediaImg.alt = item.alt || item.title;
-    }
+      mediaImg.decoding = "async";
+      preloadNeighbors(lbIndex);
 
-    animateSlideIn(dir);
+      if (decodedUrls.has(item.image)) {
+        mediaStage?.classList.remove("is-img-loading");
+        mediaImg.src = item.image;
+        animateSlideIn(dir);
+      } else if (item.thumb) {
+        mediaStage?.classList.remove("is-img-loading");
+        mediaImg.src = item.thumb;
+        animateSlideIn(dir);
+        preloadPhoto(item.image).then((ok) => {
+          if (ok && seq === photoSwapSeq && !mediaImg.hidden) {
+            mediaImg.src = item.image;
+          }
+        });
+      } else {
+        mediaStage?.classList.add("is-img-loading");
+        resetStageStyle();
+        preloadPhoto(item.image).then(() => {
+          if (seq !== photoSwapSeq || mediaImg.hidden) return;
+          mediaImg.src = item.image;
+          mediaStage?.classList.remove("is-img-loading");
+          animateSlideIn(dir);
+        });
+      }
+    }
   };
 
   const open = (items, index) => {
@@ -243,6 +313,8 @@ export function createMediaLightbox(audioCtrl) {
 
   mediaDialog?.addEventListener("close", () => {
     document.documentElement.classList.remove("modal-open");
+    photoSwapSeq++;
+    mediaStage?.classList.remove("is-img-loading");
     dismissSwipeHint(false);
     stopVideoPlayback();
     resetStageStyle();
@@ -324,14 +396,24 @@ export function createMediaLightbox(audioCtrl) {
     const axis = lockedAxis;
     const dx = lastDx;
     const elapsed = Date.now() - startTime;
-    resetSwipe();
+    const shouldCommit =
+      axis === "x" &&
+      lbItems.length > 1 &&
+      (Math.abs(dx) >= 48 || (Math.abs(dx) >= 24 && elapsed < 260));
 
+    if (shouldCommit) {
+      tracking = false;
+      lockedAxis = null;
+      lastDx = 0;
+      suppressVideoTapUntil = Date.now() + 350;
+      if (dx < 0) renderMediaModal(lbIndex + 1, 1);
+      else renderMediaModal(lbIndex - 1, -1);
+      return;
+    }
+
+    resetSwipe();
     if (axis === "x" && lbItems.length > 1) {
       suppressVideoTapUntil = Date.now() + 350;
-      if (Math.abs(dx) >= 48 || (Math.abs(dx) >= 24 && elapsed < 260)) {
-        if (dx < 0) renderMediaModal(lbIndex + 1, 1);
-        else renderMediaModal(lbIndex - 1, -1);
-      }
     }
   };
 

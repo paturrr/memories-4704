@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { createThreeBackdrop } from "./scene3d.js";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -106,17 +107,33 @@ export function initMotion() {
   const stageFill = document.getElementById("stage-progress-fill");
   const header = document.querySelector(".site-header");
 
-  /* Initialize full-page Three.js WebGL backdrop */
-  const threeScene = createThreeBackdrop("webgl-bg");
-  if (threeScene) {
-    document.documentElement.classList.add("webgl-active");
-    threeScene.setTheme(document.documentElement.getAttribute("data-theme") === "dark");
-  }
+  const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  const supportsHoverTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let pendingDark = document.documentElement.getAttribute("data-theme") === "dark";
+  let threeScene = null;
 
   const getGlobalScrollProgress = () => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     return clamp01(window.scrollY / maxScroll);
   };
+
+  const bootThree = () => {
+    if (threeScene) return threeScene;
+    threeScene = createThreeBackdrop("webgl-bg");
+    if (threeScene) {
+      document.documentElement.classList.add("webgl-active");
+      threeScene.setTheme(pendingDark);
+      threeScene.setScrollState(getGlobalScrollProgress(), 0, stageRatio);
+      threeScene.start();
+    }
+    return threeScene;
+  };
+
+  if (arrivingFromWarp) {
+    bootThree();
+  } else {
+    requestAnimationFrame(() => window.setTimeout(bootThree, 0));
+  }
 
   window.addEventListener(
     "scroll",
@@ -181,7 +198,7 @@ export function initMotion() {
   };
 
   const startLenis = () => {
-    if (lenis) return;
+    if (lenis || isCoarsePointer) return;
     lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -439,7 +456,9 @@ export function initMotion() {
       }
     });
 
-    tiltCleanups.push(attach3DTilt(".tl-media-btn", 5));
+    if (supportsHoverTilt) {
+      tiltCleanups.push(attach3DTilt(".tl-media-btn", 5));
+    }
   };
 
   const initExperience = (skipArchiveReveal = false) => {
@@ -682,7 +701,8 @@ export function initMotion() {
 
   return {
     setTheme(isDark) {
-      threeScene?.setTheme(isDark);
+      pendingDark = Boolean(isDark);
+      threeScene?.setTheme(pendingDark);
     },
     refreshArchive() {
       buildArchiveTriggers(true);
@@ -697,8 +717,9 @@ export function initMotion() {
     },
     playPageWarpOut(durationMs = 360) {
       stopStoryScroll();
-      if (!active || !threeScene) return null;
-      return threeScene.playWarpOut(durationMs);
+      const scene = bootThree();
+      if (!active || !scene) return null;
+      return scene.playWarpOut(durationMs);
     },
     playPageWarpIn(durationMs = 340) {
       if (!active || !threeScene) return;

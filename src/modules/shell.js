@@ -38,6 +38,10 @@ export function initThemeToggle(getMotionCtrl) {
     root.setAttribute("data-theme", next);
     if (themeText) themeText.textContent = next === "dark" ? "Siang" : "Malam";
     themeBtn?.setAttribute("aria-pressed", String(next === "dark"));
+    themeBtn?.setAttribute(
+      "aria-label",
+      next === "dark" ? "Siang, ubah ke tema terang" : "Malam, ubah ke tema gelap"
+    );
     getMotionCtrl?.()?.setTheme(next === "dark");
   };
   applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "light");

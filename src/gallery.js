@@ -172,6 +172,7 @@ const renderGallery = (retriggerMotion = false, { showSkeleton = false } = {}) =
     caption: m.caption,
     meta: `${m.type === "video" ? "VIDEO" : "FOTO"} · ${m.category} · ${m.date} · ${m.place}`,
     image: m.image,
+    thumb: m.thumb,
     poster: m.poster,
     videoUrl: m.videoUrl,
     alt: m.alt
@@ -242,6 +243,7 @@ if (sharedItemId) {
       caption: m.caption,
       meta: `${m.type === "video" ? "VIDEO" : "FOTO"} · ${m.category} · ${m.date} · ${m.place}`,
       image: m.image,
+      thumb: m.thumb,
       poster: m.poster,
       videoUrl: m.videoUrl,
       alt: m.alt

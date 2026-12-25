@@ -297,9 +297,17 @@ export function createThreeBackdrop(canvasId) {
     pointerY = -(e.clientY / window.innerHeight) * 2 + 1;
   };
 
+  let lastWidth = window.innerWidth;
+  let lastHeight = window.innerHeight;
+
   const onResize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (isCompactViewport() && Math.abs(w - lastWidth) <= 1 && Math.abs(h - lastHeight) < 160) {
+      return;
+    }
+    lastWidth = w;
+    lastHeight = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const dpr = getTargetDpr();

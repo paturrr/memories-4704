@@ -33,7 +33,8 @@
   <link rel="expect" href="#gallery-title" blocking="render">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"></noscript>
 </head>
 <body id="top">
   <canvas class="webgl-backdrop" id="webgl-bg" aria-hidden="true"></canvas>
@@ -43,7 +44,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="wordmark" href="./index.html" aria-label="SI-47-04 Memories, kembali ke beranda">
-        <img src="./assets/logo-4704.webp" width="34" height="34" alt="" class="brand-logo" decoding="async">
+        <img src="./assets/logo-4704-sm.webp" width="34" height="34" alt="" class="brand-logo" decoding="async">
         <span>SI-47-04</span>
       </a>
 
@@ -59,7 +60,7 @@
         <a href="./index.html#pesan">Pesan</a>
         <a href="./index.html#anggota">Anggota</a>
         <a href="./community.html">Komunitas</a>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Ubah tema terang atau gelap">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Malam, ubah ke tema gelap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
           </svg>

@@ -51,7 +51,7 @@ if (stagePhotos) {
     .map(
       (item, idx) => `
       <button type="button" class="stage-card" data-sc-idx="${idx}" aria-label="Buka foto ${escapeHtml(item.title)}">
-        <img src="${escapeHtml(item.image)}" width="${item.width}" height="${item.height}" alt="${escapeHtml(item.alt)}" decoding="async" style="object-position:${escapeHtml(item.focus || "center 40%")}">
+        <img src="${escapeHtml(item.image)}" width="${item.width}" height="${item.height}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async" style="object-position:${escapeHtml(item.focus || "center 40%")}">
         <span class="stage-card-cap">${escapeHtml(item.title)}</span>
       </button>
     `
@@ -130,6 +130,7 @@ const renderArchive = () => {
     caption: m.caption,
     meta: [m.type === "video" ? "Video" : "Foto", m.place, m.date].filter(Boolean).join(" · "),
     image: m.image,
+    thumb: m.thumb,
     poster: m.poster,
     videoUrl: m.videoUrl,
     alt: m.alt

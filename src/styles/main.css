@@ -362,6 +362,7 @@ code {
   inset: 0;
   width: 100%;
   height: 100%;
+  height: 100lvh;
   pointer-events: none;
   z-index: 1;
 }
@@ -379,7 +380,7 @@ main,
 /* 1. HERO */
 .hero {
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: grid;
   grid-template-rows: 1fr auto;
   padding-top: 4.5rem;
@@ -429,6 +430,7 @@ html.webgl-active .hero-ribbon {
   transform: translate(-50%, -50%);
   transform-origin: center;
   will-change: transform, opacity;
+  transition: opacity 0.25s ease;
   pointer-events: none;
   z-index: 0;
 }
@@ -497,7 +499,7 @@ html.webgl-active .hero-ribbon {
 .memory-stage {
   position: sticky;
   top: 0;
-  height: 100dvh;
+  height: 100svh;
   overflow: clip;
   display: grid;
   place-items: center;
@@ -1087,10 +1089,6 @@ html.webgl-active .hero-ribbon {
 
 .arsip-masonry .masonry-caption {
   transition: opacity 0.28s ease;
-}
-
-.arsip-masonry.is-skeleton .masonry-caption {
-  opacity: 0.45;
 }
 
 .skeleton-tile {
@@ -2324,11 +2322,38 @@ dialog::backdrop {
 .media-stage {
   position: relative;
   touch-action: pan-y;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .media-stage.is-dragging {
   transition: none;
+}
+
+.media-stage.is-img-loading {
+  min-height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-mist);
+}
+
+.media-stage.is-img-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--ink) 10%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: tile-shimmer 1.15s ease-in-out infinite;
+}
+
+.media-stage.is-img-loading #media-img {
+  opacity: 0;
 }
 
 .media-stage video {
