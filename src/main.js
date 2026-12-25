@@ -3,6 +3,11 @@ import { createAudioController } from "./modules/audio.js";
 import { createMediaLightbox } from "./modules/lightbox.js";
 import { initMotion } from "./modules/motion.js";
 import {
+  isRemoteNotesEnabled,
+  fetchRemoteNotes,
+  createRemoteNote
+} from "./modules/notes-api.js";
+import {
   STORAGE_KEYS,
   escapeHtml,
   initDialogLightDismiss,
@@ -155,13 +160,27 @@ const renderArchive = () => {
 
 renderArchive();
 
-/* 5. Pesan (LocalStorage Composer + Delete) */
+/* 5. Pesan (Supabase Online + LocalStorage Fallback) */
 const notesStream = document.getElementById("notes-stream");
 const notesFeedback = document.getElementById("notes-feedback");
 const openNoteBtn = document.getElementById("open-note-btn");
 const noteDialog = document.getElementById("note-dialog");
 const noteForm = document.getElementById("note-form");
 const noteCancel = document.getElementById("note-cancel");
+const noteDateFmt = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric"
+});
+
+let remoteNotes = [];
+let remoteLoaded = false;
+
+const formatNoteDate = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : noteDateFmt.format(d);
+};
 
 const getLocalNotes = () => {
   try {
@@ -175,7 +194,10 @@ const saveLocalNotes = (list) => {
   localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(list));
 };
 
-const getAllNotes = () => [...getLocalNotes(), ...MEMORIES_DATA.notes];
+const getAllNotes = () => {
+  const combined = [...remoteNotes, ...getLocalNotes()];
+  return combined.length ? combined : MEMORIES_DATA.notes;
+};
 
 const showNoteFeedback = (text) => {
   if (!notesFeedback) return;
@@ -192,27 +214,43 @@ const renderNotes = () => {
   }
 
   notesStream.innerHTML = all
-    .map(
-      (n) => `
+    .map((n) => {
+      let badgeHtml = "";
+      if (n.source === "remote") {
+        const dt = formatNoteDate(n.createdAt);
+        if (dt) badgeHtml = `<span class="note-pill">${escapeHtml(dt)}</span>`;
+      } else if (n.source === "local") {
+        badgeHtml = `<span class="note-pill">Tersimpan lokal</span><button type="button" class="note-delete-btn" data-del-note="${escapeHtml(n.id)}" aria-label="Hapus pesan dari ${escapeHtml(n.sender)}">Hapus</button>`;
+      }
+      return `
       <article class="note-float">
         <blockquote>&ldquo;${escapeHtml(n.message)}&rdquo;</blockquote>
         ${n.promise ? `<p class="note-promise">Janji: ${escapeHtml(n.promise)}</p>` : ""}
         <div class="note-footer">
           <strong>${escapeHtml(n.sender)}</strong>
           <span>${escapeHtml(n.role || "SI-47-04")}</span>
-          ${
-            n.source === "local"
-              ? `<span class="note-pill">Tersimpan lokal</span><button type="button" class="note-delete-btn" data-del-note="${escapeHtml(n.id)}" aria-label="Hapus pesan dari ${escapeHtml(n.sender)}">Hapus</button>`
-              : ""
-          }
+          ${badgeHtml}
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join("");
 };
 
 renderNotes();
+
+if (isRemoteNotesEnabled()) {
+  fetchRemoteNotes()
+    .then((rows) => {
+      remoteNotes = rows;
+      remoteLoaded = true;
+      renderNotes();
+      motionCtrl?.refreshLayout();
+    })
+    .catch(() => {
+      remoteLoaded = false;
+    });
+}
 
 notesStream?.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-del-note]");
@@ -231,7 +269,7 @@ openNoteBtn?.addEventListener("click", () => {
 
 noteCancel?.addEventListener("click", () => noteDialog.close());
 
-noteForm?.addEventListener("submit", (e) => {
+noteForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const senderEl = document.getElementById("note-sender");
   const roleEl = document.getElementById("note-role");
@@ -239,9 +277,12 @@ noteForm?.addEventListener("submit", (e) => {
   const promiseEl = document.getElementById("note-promise");
   const errSender = document.getElementById("err-sender");
   const errMsg = document.getElementById("err-message");
+  const submitBtn = noteForm.querySelector('button[type="submit"]');
 
   const sender = senderEl.value.trim();
+  const role = roleEl.value.trim();
   const message = msgEl.value.trim();
+  const promise = promiseEl.value.trim();
   let ok = true;
 
   errSender.textContent = "";
@@ -263,19 +304,50 @@ noteForm?.addEventListener("submit", (e) => {
   }
   if (!ok) return;
 
+  const prevLabel = submitBtn?.textContent || "Simpan pesan";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mengirim...";
+  }
+
+  try {
+    if (isRemoteNotesEnabled()) {
+      const saved = await createRemoteNote({ sender, role, message, promise });
+      remoteNotes.unshift(saved);
+      remoteLoaded = true;
+      renderNotes();
+      motionCtrl?.refreshLayout();
+      noteDialog.close();
+      showNoteFeedback("Pesan terkirim dan tersimpan untuk seluruh SI-47-04.");
+      return;
+    }
+  } catch {
+    /* Fallback to localStorage below */
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevLabel;
+    }
+  }
+
   const list = getLocalNotes();
   list.unshift({
     id: `loc-${Date.now()}`,
     sender,
-    role: roleEl.value.trim(),
+    role,
     message,
-    promise: promiseEl.value.trim(),
+    promise,
     source: "local"
   });
   saveLocalNotes(list);
   renderNotes();
+  motionCtrl?.refreshLayout();
   noteDialog.close();
-  showNoteFeedback("Pesan tersimpan lokal di browser ini.");
+  showNoteFeedback(
+    isRemoteNotesEnabled()
+      ? "Sedang offline, pesan disimpan lokal di browser ini."
+      : "Pesan tersimpan lokal di browser ini."
+  );
 });
 
 /* 6. Anggota Constellation + Cascading Region Filter + Profile Modal */
