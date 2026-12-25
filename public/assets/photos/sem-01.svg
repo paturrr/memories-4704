@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7E6F4"/>
+      <stop offset="52%" stop-color="#BFD6EA"/>
+      <stop offset="100%" stop-color="#8FAEC9"/>
+    </linearGradient>
+    <radialGradient id="sun1" cx="76%" cy="28%" r="36%">
+      <stop offset="0%" stop-color="#F7C7D4" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F7C7D4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g1)"/>
+  <rect width="1200" height="900" fill="url(#sun1)"/>
+  <path d="M0 640 Q280 510 580 610 T1200 540 L1200 900 L0 900 Z" fill="#181D59" fill-opacity="0.12"/>
+  <path d="M0 730 Q360 650 760 720 T1200 670 L1200 900 L0 900 Z" fill="#1D697E" fill-opacity="0.18"/>
+  <text x="600" y="428" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#181D59">Slot Foto Semester 1 - 2</text>
+  <text x="600" y="480" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#464D73">Hari pertama masuk SI-47-04 · ganti di public/assets/photos/sem-01.jpg</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CCE5EB"/>
+      <stop offset="55%" stop-color="#9BCBD6"/>
+      <stop offset="100%" stop-color="#599CAE"/>
+    </linearGradient>
+    <radialGradient id="sun2" cx="26%" cy="30%" r="42%">
+      <stop offset="0%" stop-color="#FAFBFD" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FAFBFD" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g2)"/>
+  <rect width="1200" height="900" fill="url(#sun2)"/>
+  <path d="M0 610 Q320 710 660 580 T1200 650 L1200 900 L0 900 Z" fill="#181D59" fill-opacity="0.14"/>
+  <text x="600" y="428" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#181D59">Slot Foto Semester 3 - 4</text>
+  <text x="600" y="480" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#2A3F59">Begadang tugas besar &amp; kopi tengah malam · public/assets/photos/sem-03.jpg</text>
+</svg>

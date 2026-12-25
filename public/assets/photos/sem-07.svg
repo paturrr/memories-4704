@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D6E1EE"/>
+      <stop offset="55%" stop-color="#9FB7D0"/>
+      <stop offset="100%" stop-color="#5C799B"/>
+    </linearGradient>
+    <radialGradient id="sun4" cx="30%" cy="26%" r="36%">
+      <stop offset="0%" stop-color="#F7C2CE" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#F7C2CE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g4)"/>
+  <rect width="1200" height="900" fill="url(#sun4)"/>
+  <path d="M0 640 Q420 550 820 660 T1200 590 L1200 900 L0 900 Z" fill="#181D59" fill-opacity="0.18"/>
+  <text x="600" y="428" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#181D59">Slot Foto Semester 7 (Sekarang)</text>
+  <text x="600" y="480" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#223052">Kursi kelas mulai jarang penuh · public/assets/photos/sem-07.jpg</text>
+</svg>

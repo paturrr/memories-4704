@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeri SI-47-04 | S1 Sistem Informasi Angkatan 47</title>
+  <meta name="description" content="Galeri lengkap foto dan klip video kenangan kelas SI-47-04, S1 Sistem Informasi Angkatan 47.">
+  <meta name="theme-color" content="#181d59">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SI-47-04 Memories">
+  <meta property="og:title" content="Galeri SI-47-04 · Memories">
+  <meta property="og:description" content="Galeri lengkap foto dan klip video kenangan kelas SI-47-04.">
+  <meta property="og:image" content="/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Galeri SI-47-04 · Memories">
+  <meta name="twitter:description" content="Galeri lengkap foto dan klip video kenangan kelas SI-47-04.">
+  <meta name="twitter:image" content="/assets/og-cover.jpg">
+  <link rel="icon" type="image/png" href="./assets/favicon-4704.png?v=2">
+  <link rel="apple-touch-icon" href="./assets/favicon-4704.png?v=2">
+  <script>
+    try {
+      const t = localStorage.getItem("si4704_v2_theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      if (sessionStorage.getItem("si4704_v2_warp_in") === "1") {
+        document.documentElement.classList.add("page-warping-in");
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/main.css">
+  <link rel="expect" href="#gallery-title" blocking="render">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body id="top">
+  <canvas class="webgl-backdrop" id="webgl-bg" aria-hidden="true"></canvas>
+  <div class="warp-curtain" id="warp-curtain" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Loncat ke isi utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="./index.html" aria-label="SI-47-04 Memories, kembali ke beranda">
+        <img src="./assets/logo-4704.webp" width="34" height="34" alt="" class="brand-logo" decoding="async">
+        <span>SI-47-04</span>
+      </a>
+
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
+        <a href="./index.html">Beranda</a>
+        <a href="./index.html#kenangan">Kenangan</a>
+        <a href="./index.html#linimasa">Linimasa</a>
+        <a href="./gallery.html" aria-current="page">Galeri</a>
+        <a href="./index.html#pesan">Pesan</a>
+        <a href="./index.html#anggota">Anggota</a>
+        <a href="./community.html">Komunitas</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Ubah tema terang atau gelap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <span id="theme-toggle-text">Malam</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="gallery-hero" aria-labelledby="gallery-title">
+      <div class="container gallery-hero-inner" id="gallery-hero-content">
+        <h1 id="gallery-title">Galeri lengkap SI-47-04.</h1>
+      </div>
+    </section>
+
+    <section class="section gallery-section wash-cloud" aria-label="Koleksi foto dan video">
+      <div class="container">
+        <div class="gallery-toolbar">
+          <div class="gallery-toolbar-row">
+            <div class="search-wrap">
+              <label for="gallery-search" class="sr-only">Cari gambar kenangan</label>
+              <input type="search" id="gallery-search" class="search-pill" placeholder="Cari gambar kenangan...">
+            </div>
+            <div class="gallery-actions-row">
+              <div class="zoom-control" role="group" aria-label="Atur ukuran grid galeri">
+                <button type="button" class="zoom-btn" id="grid-zoom-out" aria-label="Perkecil gambar untuk melihat lebih banyak">&minus;</button>
+                <span class="zoom-label" id="grid-zoom-label" aria-live="polite">Standar</span>
+                <button type="button" class="zoom-btn" id="grid-zoom-in" aria-label="Perbesar ukuran gambar">+</button>
+              </div>
+              <button type="button" class="btn-soft-link btn-compact" id="share-gallery-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <span>Bagikan</span>
+              </button>
+            </div>
+          </div>
+          <div class="pill-filters" role="group" aria-label="Filter galeri foto dan video" id="gallery-filters"></div>
+        </div>
+
+        <div id="gallery-grid" class="archive-collage icloud-grid is-skeleton" data-zoom="2" aria-live="polite">
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+          <div class="skeleton-tile" aria-hidden="true"></div>
+        </div>
+
+        <div id="gallery-sentinel" class="gallery-sentinel" hidden>
+          <button type="button" class="btn-soft-link btn-compact" id="gallery-load-more">Muat lebih banyak</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-wrap">
+        <img src="./assets/logo-4704.webp" width="48" height="48" alt="Logo kelas SI-47-04" class="footer-mark" loading="lazy">
+        <div>
+          <p class="footer-brand">SI-47-04 · S1 Sistem Informasi</p>
+          <p class="footer-note">Angkatan 47 · Ruang kenangan kelas SI-47-04.</p>
+        </div>
+      </div>
+      <div class="footer-right">
+        <nav aria-label="Tautan bawah" class="footer-nav">
+          <a href="./index.html">Beranda</a>
+          <a href="./index.html#kenangan">Kenangan</a>
+          <a href="./index.html#linimasa">Linimasa</a>
+          <a href="./gallery.html">Galeri</a>
+          <a href="./index.html#pesan">Pesan</a>
+          <a href="./index.html#anggota">Anggota</a>
+          <a href="./community.html">Komunitas</a>
+        </nav>
+        <div class="footer-socials" aria-label="Media sosial SI-47-04">
+          <a href="https://www.instagram.com/sisfour.47/" data-social="instagram" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Instagram Kelas SI-47-04">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://discord.gg/NSk77JUz9T" data-social="discord" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Discord Kelas SI-47-04">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+            <span>Discord</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Mini Audio Orb (bottom-right, expands on hover/tap) -->
+  <aside class="audio-dock" id="audio-dock" aria-label="Pemutar musik latar">
+    <div class="dock-panel" id="dock-panel">
+      <div class="dock-info">
+        <div class="dock-title-row">
+          <strong id="dock-title">Hannah Montana</strong>
+          <span class="dock-eq" id="dock-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+        </div>
+        <span id="dock-sub">Rex Orange County</span>
+      </div>
+
+      <div class="dock-seek-wrap">
+        <label for="dock-seek" class="sr-only">Posisi lagu</label>
+        <input type="range" id="dock-seek" min="0" max="100" value="0" step="0.1" disabled>
+        <span class="dock-time" id="dock-time">00:00</span>
+      </div>
+
+      <div class="dock-volume-group">
+        <button type="button" class="dock-icon-btn" id="dock-mute-btn" aria-label="Bisukan suara" aria-pressed="false">
+          <svg id="dock-icon-vol-high" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="dock-icon-vol-low" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg id="dock-icon-vol-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <div class="dock-vol-wrap">
+          <label for="dock-volume" class="sr-only">Volume lagu latar</label>
+          <input type="range" id="dock-volume" min="0" max="100" value="50" step="1" aria-valuetext="50%">
+          <span class="dock-vol-pct" id="dock-vol-pct" aria-hidden="true">50%</span>
+        </div>
+        <button type="button" class="dock-icon-btn dock-collapse-btn" id="dock-collapse-btn" aria-label="Ciutkan pemutar musik">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="dock-play-btn" id="dock-play-btn" aria-pressed="false" aria-label="Putar lagu Hannah Montana">
+      <span class="dock-play-ring" aria-hidden="true"></span>
+      <svg id="dock-icon-play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <polygon points="6 4 20 12 6 20 6 4"/>
+      </svg>
+      <svg id="dock-icon-pause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+        <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+      </svg>
+    </button>
+    <audio id="bg-audio" preload="none"></audio>
+  </aside>
+
+  <!-- Unified Photo & Video Cinema Lightbox -->
+  <dialog id="media-dialog" class="media-dialog" closedby="any" aria-labelledby="media-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <span class="dialog-counter" id="media-counter">1 / 6</span>
+        <div class="dialog-head-actions">
+          <button type="button" class="btn-icon-round" id="media-share" aria-label="Bagikan momen ini" title="Bagikan">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+          <form method="dialog">
+            <button type="submit" class="btn-close btn-close-media" aria-label="Tutup pratinjau media">
+              <span class="btn-close-label">Tutup</span>
+              <svg class="btn-close-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="media-stage">
+        <img id="media-img" src="./assets/photos/sem-01.svg" width="1200" height="900" alt="" hidden>
+        <div id="media-video-wrap" class="media-video-wrap" hidden>
+          <video id="media-video" playsinline preload="metadata" width="1200" height="800"></video>
+          <div class="video-fallback" id="video-fallback" hidden>
+            <p id="video-fallback-msg">Klip video tidak dapat dimuat saat ini.</p>
+            <label class="btn-pill" for="video-file-input">
+              Pilih video dari perangkat
+              <input type="file" id="video-file-input" accept="video/*" class="sr-only">
+            </label>
+          </div>
+        </div>
+        <div class="swipe-hint" id="media-swipe-hint" aria-hidden="true" hidden>
+          <span class="swipe-hint-track">
+            <svg class="swipe-hint-chev is-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span class="swipe-hint-dot"></span>
+            <svg class="swipe-hint-chev is-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+          <span>Geser kiri atau kanan</span>
+        </div>
+      </div>
+
+      <div class="dialog-body">
+        <h1 id="media-dialog-title" class="dialog-title">Judul momen</h1>
+        <p id="media-caption" class="dialog-caption"></p>
+        <p id="media-meta" class="dialog-meta"></p>
+      </div>
+
+      <div class="dialog-nav">
+        <button type="button" class="btn-soft-link" id="media-prev">Sebelumnya</button>
+        <button type="button" class="btn-soft-link" id="media-next">Berikutnya</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/gallery.js"></script>
+</body>
+</html>

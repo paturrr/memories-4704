@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EADCE9"/>
+      <stop offset="55%" stop-color="#CFAEC9"/>
+      <stop offset="100%" stop-color="#986D96"/>
+    </linearGradient>
+    <radialGradient id="sun3" cx="72%" cy="24%" r="38%">
+      <stop offset="0%" stop-color="#FCE4C8" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FCE4C8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g3)"/>
+  <rect width="1200" height="900" fill="url(#sun3)"/>
+  <path d="M0 660 Q360 560 720 640 T1200 580 L1200 900 L0 900 Z" fill="#181D59" fill-opacity="0.15"/>
+  <text x="600" y="428" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#181D59">Slot Foto Semester 5 - 6</text>
+  <text x="600" y="480" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#3D2B4C">Proyek, kepanitiaan, dan mulai terpencar magang · sem-05.jpg</text>
+</svg>
