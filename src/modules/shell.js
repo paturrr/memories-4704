@@ -44,7 +44,7 @@ export function initThemeToggle(getMotionCtrl) {
     );
     getMotionCtrl?.()?.setTheme(next === "dark");
   };
-  applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "light");
+  applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "dark");
   themeBtn?.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     root.classList.add("theme-switching");
