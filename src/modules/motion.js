@@ -540,20 +540,13 @@ export function initMotion() {
   };
 
   const getStoryTargetY = () => {
-    const closingStage = document.getElementById("closing-stage");
     const footer = document.querySelector(".site-footer");
-    if (!closingStage) {
-      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    }
-    const stageRect = closingStage.getBoundingClientRect();
-    const stageTop = stageRect.top + window.scrollY;
-    const idealY = stageTop - Math.max(84, (window.innerHeight - stageRect.height) * 0.45);
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     if (footer) {
       const footerTop = footer.getBoundingClientRect().top + window.scrollY;
-      const beforeFooterY = Math.max(0, footerTop - window.innerHeight - 8);
-      return Math.max(0, Math.min(idealY, beforeFooterY));
+      return Math.max(0, Math.min(maxScroll, Math.floor(footerTop - window.innerHeight)));
     }
-    return Math.max(0, idealY);
+    return maxScroll;
   };
 
   const getStorySpeed = (y, targetY) => {
