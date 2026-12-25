@@ -499,7 +499,8 @@ html.webgl-active .hero-ribbon {
 .memory-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
+  padding-bottom: calc(100lvh - 100svh);
   overflow: clip;
   display: grid;
   place-items: center;
@@ -627,7 +628,7 @@ html.webgl-active .hero-ribbon {
 .stage-progress {
   position: absolute;
   left: 50%;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + (100lvh - 100svh));
   transform: translateX(-50%);
   z-index: 4;
   width: min(72vw, 240px);
