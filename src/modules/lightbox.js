@@ -4,7 +4,12 @@ const SWIPE_HINT_KEY = "si4704_v2_swipe_hint_seen";
 
 export function createMediaLightbox(audioCtrl) {
   const mediaDialog = document.getElementById("media-dialog");
-  const mediaStage = mediaDialog?.querySelector(".media-stage");
+  const mediaStage =
+    document.getElementById("media-stage") || mediaDialog?.querySelector(".media-stage");
+  const frontCard = document.getElementById("media-front-card");
+  const backCard = document.getElementById("media-back-card");
+  const backImg = document.getElementById("media-back-img");
+  const farCard = mediaStage?.querySelector(".stack-card-far");
   const mediaSwipeHint = document.getElementById("media-swipe-hint");
   const mediaCounter = document.getElementById("media-counter");
   const mediaShare = document.getElementById("media-share");
@@ -20,6 +25,9 @@ export function createMediaLightbox(audioCtrl) {
   const mediaPrev = document.getElementById("media-prev");
   const mediaNext = document.getElementById("media-next");
 
+  const stackCards = [frontCard, backCard, farCard].filter(Boolean);
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   let lbItems = [];
   let lbIndex = 0;
   let localVideoUrl = null;
@@ -31,6 +39,9 @@ export function createMediaLightbox(audioCtrl) {
   const preloadInflight = new Map();
   let photoSwapSeq = 0;
   let videoLoadTimer = null;
+  let flingTimer = null;
+  let pendingTargetIdx = null;
+  let backPreviewIndex = -1;
 
   const clearVideoLoadTimer = () => {
     if (videoLoadTimer) {
@@ -39,18 +50,15 @@ export function createMediaLightbox(audioCtrl) {
     }
   };
 
-  const setStageLoading = (loading) => {
-    if (!mediaStage) return;
-    if (loading) {
-      const rect = mediaStage.getBoundingClientRect();
-      if (rect.height > 120) {
-        mediaStage.style.setProperty("--stage-h", `${Math.round(rect.height)}px`);
-      }
-      mediaStage.classList.add("is-img-loading");
-    } else {
-      mediaStage.classList.remove("is-img-loading");
-      mediaStage.style.removeProperty("--stage-h");
+  const clearFlingTimer = () => {
+    if (flingTimer) {
+      window.clearTimeout(flingTimer);
+      flingTimer = null;
     }
+  };
+
+  const setStageLoading = (loading) => {
+    frontCard?.classList.toggle("is-img-loading", Boolean(loading));
   };
 
   const preloadPhoto = (url) => {
@@ -88,6 +96,70 @@ export function createMediaLightbox(audioCtrl) {
       if (!it || it.type === "video") continue;
       if (it.thumb) preloadPhoto(it.thumb);
       if (it.image) preloadPhoto(it.image);
+    }
+  };
+
+  const getItemPreviewSrc = (item) => {
+    if (!item) return "./assets/photos/sem-01.svg";
+    if (item.image && decodedUrls.has(item.image)) return item.image;
+    return item.thumb || item.poster || item.image || "./assets/photos/sem-01.svg";
+  };
+
+  const syncBackCard = (targetDir = 1) => {
+    const single = lbItems.length <= 1;
+    mediaStage?.classList.toggle("is-single", single);
+    if (single || !backImg) return;
+    const nIdx = (lbIndex + targetDir + lbItems.length) % lbItems.length;
+    const src = getItemPreviewSrc(lbItems[nIdx]);
+    if (backPreviewIndex !== nIdx || backImg.getAttribute("src") !== src) {
+      backPreviewIndex = nIdx;
+      backImg.src = src;
+    }
+  };
+
+  const resetCardsInstant = () => {
+    for (const el of stackCards) {
+      el.classList.add("is-instant");
+      el.classList.remove("is-dragging", "is-flinging");
+      el.style.transform = "";
+      el.style.opacity = "";
+    }
+    if (frontCard) void frontCard.offsetWidth;
+    for (const el of stackCards) {
+      el.classList.remove("is-instant");
+    }
+  };
+
+  const springCardsBack = () => {
+    for (const el of stackCards) {
+      el.classList.remove("is-dragging", "is-flinging", "is-instant");
+      el.style.transform = "";
+      el.style.opacity = "";
+    }
+  };
+
+  const applyDragTransforms = (dx) => {
+    const progress = Math.min(1, Math.abs(dx) / 170);
+    const rot = Math.max(-18, Math.min(18, dx * 0.055));
+    const dropY = Math.min(28, Math.abs(dx) * 0.085);
+    const dir = dx < 0 ? 1 : -1;
+    syncBackCard(dir);
+
+    if (frontCard) {
+      frontCard.classList.remove("is-flinging");
+      frontCard.classList.add("is-dragging");
+      frontCard.style.transform = `translate3d(${dx.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      frontCard.style.opacity = Math.max(0.72, 1 - Math.abs(dx) / 560).toFixed(3);
+    }
+    if (backCard) {
+      backCard.classList.add("is-dragging");
+      backCard.style.transform = `translate3d(0, ${(7 * (1 - progress)).toFixed(1)}px, 0) scale(${(0.945 + 0.055 * progress).toFixed(4)}) rotate(${((dir > 0 ? -1.8 : 1.8) * (1 - progress)).toFixed(2)}deg)`;
+      backCard.style.opacity = (0.78 + 0.22 * progress).toFixed(3);
+    }
+    if (farCard) {
+      farCard.classList.add("is-dragging");
+      farCard.style.transform = `translate3d(0, ${(14 - 7 * progress).toFixed(1)}px, 0) scale(${(0.89 + 0.055 * progress).toFixed(4)}) rotate(${(2.4 - 4.2 * progress).toFixed(2)}deg)`;
+      farCard.style.opacity = (0.55 + 0.23 * progress).toFixed(3);
     }
   };
 
@@ -160,13 +232,6 @@ export function createMediaLightbox(audioCtrl) {
     scheduleHideControls(3200);
   };
 
-  const resetStageStyle = () => {
-    if (!mediaStage) return;
-    mediaStage.classList.remove("is-dragging");
-    mediaStage.style.transform = "";
-    mediaStage.style.opacity = "";
-  };
-
   const stopVideoPlayback = () => {
     hideVideoControls();
     if (!mediaVideo) return;
@@ -174,25 +239,7 @@ export function createMediaLightbox(audioCtrl) {
     mediaVideo.removeAttribute("src");
   };
 
-  const animateSlideIn = (dir) => {
-    if (!mediaStage) return;
-    if (!dir) {
-      resetStageStyle();
-      return;
-    }
-    mediaStage.classList.add("is-dragging");
-    mediaStage.style.transform = `translate3d(${dir * 44}px, 0, 0)`;
-    mediaStage.style.opacity = "0.25";
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        mediaStage.classList.remove("is-dragging");
-        mediaStage.style.transform = "";
-        mediaStage.style.opacity = "";
-      });
-    });
-  };
-
-  const renderMediaModal = (index, dir = 0) => {
+  const renderMediaModal = (index) => {
     if (!lbItems.length) return;
     lbIndex = (index + lbItems.length) % lbItems.length;
     const item = lbItems[lbIndex];
@@ -217,7 +264,6 @@ export function createMediaLightbox(audioCtrl) {
       mediaVideo.volume = 1;
       mediaVideo.currentTime = 0;
       setStageLoading(true);
-      resetStageStyle();
       videoLoadTimer = window.setTimeout(() => setStageLoading(false), 2200);
       mediaVideo.src = item.videoUrl || "";
       mediaVideo.play().catch(() => {
@@ -240,11 +286,9 @@ export function createMediaLightbox(audioCtrl) {
       if (decodedUrls.has(item.image)) {
         setStageLoading(false);
         mediaImg.src = item.image;
-        animateSlideIn(dir);
       } else if (item.thumb && decodedUrls.has(item.thumb)) {
         setStageLoading(false);
         mediaImg.src = item.thumb;
-        animateSlideIn(dir);
         preloadPhoto(item.image).then((ok) => {
           if (ok && seq === photoSwapSeq && !mediaImg.hidden) {
             mediaImg.src = item.image;
@@ -252,7 +296,6 @@ export function createMediaLightbox(audioCtrl) {
         });
       } else {
         setStageLoading(true);
-        resetStageStyle();
         const fullPromise = preloadPhoto(item.image);
         if (item.thumb) {
           let revealed = false;
@@ -261,7 +304,6 @@ export function createMediaLightbox(audioCtrl) {
               revealed = true;
               mediaImg.src = item.thumb;
               setStageLoading(false);
-              animateSlideIn(dir);
             }
           });
           fullPromise.then(() => {
@@ -270,7 +312,6 @@ export function createMediaLightbox(audioCtrl) {
             if (!revealed) {
               revealed = true;
               setStageLoading(false);
-              animateSlideIn(dir);
             }
           });
         } else {
@@ -278,18 +319,78 @@ export function createMediaLightbox(audioCtrl) {
             if (seq !== photoSwapSeq || mediaImg.hidden) return;
             mediaImg.src = item.image;
             setStageLoading(false);
-            animateSlideIn(dir);
           });
         }
       }
     }
   };
 
+  const stepCard = (dir) => {
+    if (lbItems.length <= 1) return;
+    if (pendingTargetIdx !== null) {
+      clearFlingTimer();
+      renderMediaModal(pendingTargetIdx);
+      resetCardsInstant();
+      pendingTargetIdx = null;
+    }
+
+    const targetIdx = (lbIndex + dir + lbItems.length) % lbItems.length;
+    if (reducedMotionQuery.matches) {
+      renderMediaModal(targetIdx);
+      resetCardsInstant();
+      syncBackCard(1);
+      return;
+    }
+
+    dismissSwipeHint(true);
+    syncBackCard(dir);
+    pendingTargetIdx = targetIdx;
+
+    const wasDragging = frontCard?.classList.contains("is-dragging");
+    for (const el of stackCards) {
+      el.classList.remove("is-dragging", "is-instant");
+    }
+    frontCard?.classList.add("is-flinging");
+    if (!wasDragging && frontCard) {
+      void frontCard.offsetWidth;
+    }
+
+    const flySign = dir > 0 ? -1 : 1;
+    if (frontCard) {
+      frontCard.style.transform = `translate3d(${flySign * 125}%, 26px, 0) rotate(${flySign * 18}deg)`;
+      frontCard.style.opacity = "0";
+    }
+    if (backCard) {
+      backCard.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
+      backCard.style.opacity = "1";
+    }
+    if (farCard) {
+      farCard.style.transform = "translate3d(0, 7px, 0) scale(0.945) rotate(-1.8deg)";
+      farCard.style.opacity = "0.78";
+    }
+
+    clearFlingTimer();
+    flingTimer = window.setTimeout(() => {
+      flingTimer = null;
+      const idxToShow = pendingTargetIdx;
+      pendingTargetIdx = null;
+      if (idxToShow === null) return;
+      renderMediaModal(idxToShow);
+      resetCardsInstant();
+      syncBackCard(1);
+    }, 250);
+  };
+
   const open = (items, index) => {
+    clearFlingTimer();
+    pendingTargetIdx = null;
+    backPreviewIndex = -1;
     lbItems = items;
     document.documentElement.classList.add("modal-open");
     if (!mediaDialog.open) mediaDialog.showModal();
-    renderMediaModal(index, 0);
+    resetCardsInstant();
+    renderMediaModal(index);
+    syncBackCard(1);
     maybeShowSwipeHint();
   };
 
@@ -374,47 +475,50 @@ export function createMediaLightbox(audioCtrl) {
   mediaDialog?.addEventListener("close", () => {
     document.documentElement.classList.remove("modal-open");
     photoSwapSeq++;
+    clearFlingTimer();
+    pendingTargetIdx = null;
+    backPreviewIndex = -1;
     clearVideoLoadTimer();
     setStageLoading(false);
     dismissSwipeHint(false);
     stopVideoPlayback();
-    resetStageStyle();
+    resetCardsInstant();
     audioCtrl.restoreFromVideo();
   });
 
-  /* Touch swipe left/right + guard against background page scroll behind modal */
-  let tracking = false;
-  let startX = 0;
-  let startY = 0;
-  let startTime = 0;
-  let lockedAxis = null;
-  let lastDx = 0;
+  /* Mobile touch drag + guard against background page scroll behind modal */
+  let touchTracking = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let touchLockedAxis = null;
+  let touchLastDx = 0;
 
-  const resetSwipe = () => {
-    tracking = false;
-    lockedAxis = null;
-    lastDx = 0;
-    resetStageStyle();
+  const resetTouchState = (spring = true) => {
+    touchTracking = false;
+    touchLockedAxis = null;
+    touchLastDx = 0;
+    if (spring) springCardsBack();
   };
 
   mediaDialog?.addEventListener(
     "touchstart",
     (e) => {
       if (e.touches.length !== 1) {
-        resetSwipe();
+        resetTouchState(true);
         return;
       }
-      if (!e.target.closest?.(".dialog-shell") || e.target.closest?.("button, a, input, label")) {
-        tracking = false;
+      if (!e.target.closest?.("#media-front-card") || e.target.closest?.("button, a, input, label")) {
+        touchTracking = false;
         return;
       }
       const t = e.touches[0];
-      tracking = true;
-      startX = t.clientX;
-      startY = t.clientY;
-      startTime = Date.now();
-      lockedAxis = null;
-      lastDx = 0;
+      touchTracking = true;
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchStartTime = Date.now();
+      touchLockedAxis = null;
+      touchLastDx = 0;
     },
     { passive: true }
   );
@@ -426,29 +530,22 @@ export function createMediaLightbox(audioCtrl) {
         e.preventDefault();
         return;
       }
-      if (!tracking || e.touches.length !== 1) return;
+      if (!touchTracking || e.touches.length !== 1) return;
       const t = e.touches[0];
-      const dx = t.clientX - startX;
-      const dy = t.clientY - startY;
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
 
-      if (!lockedAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-        lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.1 ? "x" : "y";
+      if (!touchLockedAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        touchLockedAxis = Math.abs(dx) > Math.abs(dy) * 1.1 ? "x" : "y";
       }
 
-      if (lockedAxis === "x" && lbItems.length > 1) {
+      if (touchLockedAxis === "x" && lbItems.length > 1) {
         e.preventDefault();
         dismissSwipeHint(true);
-        lastDx = dx;
-        if (mediaStage) {
-          mediaStage.classList.add("is-dragging");
-          mediaStage.style.transform = `translate3d(${Math.max(-140, Math.min(140, dx * 0.42))}px, 0, 0)`;
-          mediaStage.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 480));
-        }
-      } else if (lockedAxis === "y" || !e.target.closest?.(".dialog-shell")) {
-        if (
-          mediaDialog.scrollHeight <= mediaDialog.clientHeight + 2 ||
-          !e.target.closest?.(".dialog-shell")
-        ) {
+        touchLastDx = dx;
+        applyDragTransforms(dx);
+      } else if (touchLockedAxis === "y") {
+        if (mediaDialog.scrollHeight <= mediaDialog.clientHeight + 2) {
           e.preventDefault();
         }
       }
@@ -457,36 +554,73 @@ export function createMediaLightbox(audioCtrl) {
   );
 
   const onTouchEnd = () => {
-    if (!tracking) return;
-    const axis = lockedAxis;
-    const dx = lastDx;
-    const elapsed = Date.now() - startTime;
+    if (!touchTracking) return;
+    const axis = touchLockedAxis;
+    const dx = touchLastDx;
+    const elapsed = Date.now() - touchStartTime;
     const shouldCommit =
       axis === "x" &&
       lbItems.length > 1 &&
-      (Math.abs(dx) >= 48 || (Math.abs(dx) >= 24 && elapsed < 260));
+      (Math.abs(dx) >= 52 || (Math.abs(dx) >= 26 && elapsed < 260));
 
     if (shouldCommit) {
-      tracking = false;
-      lockedAxis = null;
-      lastDx = 0;
+      resetTouchState(false);
       suppressVideoTapUntil = Date.now() + 350;
-      if (dx < 0) renderMediaModal(lbIndex + 1, 1);
-      else renderMediaModal(lbIndex - 1, -1);
+      stepCard(dx < 0 ? 1 : -1);
       return;
     }
 
-    resetSwipe();
+    resetTouchState(true);
     if (axis === "x" && lbItems.length > 1) {
       suppressVideoTapUntil = Date.now() + 350;
     }
   };
 
   mediaDialog?.addEventListener("touchend", onTouchEnd, { passive: true });
-  mediaDialog?.addEventListener("touchcancel", resetSwipe, { passive: true });
+  mediaDialog?.addEventListener("touchcancel", () => resetTouchState(true), { passive: true });
 
-  mediaPrev?.addEventListener("click", () => renderMediaModal(lbIndex - 1, -1));
-  mediaNext?.addEventListener("click", () => renderMediaModal(lbIndex + 1, 1));
+  /* Desktop mouse drag on photos inside card stack */
+  let mouseDragging = false;
+  let mouseStartX = 0;
+  let mouseStartTime = 0;
+  let mouseLastDx = 0;
+
+  mediaImg?.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || lbItems.length <= 1) return;
+    mouseDragging = true;
+    mouseStartX = e.clientX;
+    mouseStartTime = Date.now();
+    mouseLastDx = 0;
+    mediaImg.setPointerCapture?.(e.pointerId);
+  });
+
+  mediaImg?.addEventListener("pointermove", (e) => {
+    if (!mouseDragging || e.pointerType !== "mouse") return;
+    const dx = e.clientX - mouseStartX;
+    if (Math.abs(dx) < 4 && mouseLastDx === 0) return;
+    mouseLastDx = dx;
+    applyDragTransforms(dx);
+  });
+
+  const endMouseDrag = () => {
+    if (!mouseDragging) return;
+    const dx = mouseLastDx;
+    const elapsed = Date.now() - mouseStartTime;
+    mouseDragging = false;
+    mouseLastDx = 0;
+
+    if (Math.abs(dx) >= 60 || (Math.abs(dx) >= 28 && elapsed < 260)) {
+      stepCard(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dx) > 0) {
+      springCardsBack();
+    }
+  };
+
+  mediaImg?.addEventListener("pointerup", endMouseDrag);
+  mediaImg?.addEventListener("pointercancel", endMouseDrag);
+
+  mediaPrev?.addEventListener("click", () => stepCard(-1));
+  mediaNext?.addEventListener("click", () => stepCard(1));
   mediaShare?.addEventListener("click", () => {
     const item = lbItems[lbIndex];
     if (!item) return;
@@ -500,8 +634,8 @@ export function createMediaLightbox(audioCtrl) {
     });
   });
   mediaDialog?.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") renderMediaModal(lbIndex - 1, -1);
-    if (e.key === "ArrowRight") renderMediaModal(lbIndex + 1, 1);
+    if (e.key === "ArrowLeft") stepCard(-1);
+    if (e.key === "ArrowRight") stepCard(1);
   });
 
   return { open };

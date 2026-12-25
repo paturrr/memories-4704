@@ -407,16 +407,22 @@
         </div>
       </div>
 
-      <div class="media-stage">
-        <img id="media-img" src="./assets/photos/sem-01.svg" width="1200" height="900" alt="" hidden>
-        <div id="media-video-wrap" class="media-video-wrap" hidden>
-          <video id="media-video" playsinline preload="metadata" width="1200" height="800"></video>
-          <div class="video-fallback" id="video-fallback" hidden>
-            <p id="video-fallback-msg">Klip video tidak dapat dimuat saat ini.</p>
-            <label class="btn-pill" for="video-file-input">
-              Pilih video dari perangkat
-              <input type="file" id="video-file-input" accept="video/*" class="sr-only">
-            </label>
+      <div class="media-stage" id="media-stage">
+        <div class="stack-card stack-card-far" aria-hidden="true"></div>
+        <div class="stack-card stack-card-back" id="media-back-card" aria-hidden="true">
+          <img id="media-back-img" src="./assets/photos/sem-01.svg" alt="" decoding="async">
+        </div>
+        <div class="stack-card stack-card-front" id="media-front-card">
+          <img id="media-img" src="./assets/photos/sem-01.svg" width="1200" height="900" alt="" draggable="false" hidden>
+          <div id="media-video-wrap" class="media-video-wrap" hidden>
+            <video id="media-video" playsinline preload="metadata" width="1200" height="800"></video>
+            <div class="video-fallback" id="video-fallback" hidden>
+              <p id="video-fallback-msg">Klip video tidak dapat dimuat saat ini.</p>
+              <label class="btn-pill" for="video-file-input">
+                Pilih video dari perangkat
+                <input type="file" id="video-file-input" accept="video/*" class="sr-only">
+              </label>
+            </div>
           </div>
         </div>
         <div class="swipe-hint" id="media-swipe-hint" aria-hidden="true" hidden>
